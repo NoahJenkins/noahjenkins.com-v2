@@ -1,10 +1,11 @@
 packages: []
 
 overrides:
+  '@jest/reporters>glob': ^14.0.6
   cross-spawn@>=7.0.0 <7.1.0: '>=7.1.0'
   glob@>=13.0.5 <=14.0.5: '>=14.0.6'
   glob@>=9.0.0 <=14.0.1: '>=14.0.6'
-  '@jest/reporters>glob': ^14.0.6
   jest-runtime>glob: ^14.0.6
-  test-exclude>glob: ^14.0.6
   minimatch@<11.0.1: '>=11.0.1'
+  test-exclude>glob: ^14.0.6
+  ws@>=8.0.0 <8.23.0: '>=8.23.0'
