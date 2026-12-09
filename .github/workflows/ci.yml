@@ -73,7 +73,7 @@ jobs:
     # version; --user 1001 matches the hosted runner's workspace owner, and
     # --shm-size keeps Chromium from crashing on Docker's 64 MB /dev/shm.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --user 1001 --shm-size=2g
     
     steps:
