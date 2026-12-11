@@ -8,16 +8,11 @@ pull requests cannot change it for themselves.
 ## What it does here
 
 - Triggers: failed `CI` runs on `dependabot/**` branches, finished `CI` runs on its own `pr-repair/**` replacement branches, a daily sweep, manual dispatch, and a self-test when its own files change. Anything else is skipped before any job starts.
-- Scope: npm patch and minor updates (majors only with a security fix) and GitHub Actions updates.
-- A failing eligible update gets a bounded repair (default 2 per update, 6
-  model tasks a day). Candidate checks run in credential-free containers
-  first. The controller App then publishes a replacement PR on
-  `pr-repair/<number>`.
-- The replacement needs the required checks and an independent review of its
-  exact head. Then native auto-merge is queued with `expectedHeadOid`, and only
-  while the latest Production deployment succeeded. The original closes after
-  the replacement merges, if its head did not move.
-- Originals: not merged by pr-repair; `dependabot-auto-merge.yml` keeps enabling auto-merge for patch, minor, Actions, and security updates.
+- Scope: every npm update, including semver majors, and GitHub Actions updates. `securityMajors` still allows a security major if an ecosystem is later narrowed to non-major.
+- A failing eligible update gets a bounded repair (3 per update, 3 reviews, 4 model tasks a day, 40 model tasks in any 30 days). Candidate checks run in credential-free containers first. The controller App then publishes a replacement PR on `pr-repair/<number>`.
+- The replacement needs the required checks, an independent review of its exact head, and a Codex pass on that head (`review.requireCodex`). Then native auto-merge is queued with `expectedHeadOid`, and only while the latest Production deployment succeeded. The original closes after the replacement merges, if its head did not move.
+- Originals: pr-repair merges a green semver-major npm update after its own independent review (`review.originals` is `major`). Patch, minor, GitHub Actions, and security updates stay on `dependabot-auto-merge.yml`. v1.4.0 checks Codex only on a replacement, not on that original review.
+- Repair may edit application source (`app/**`, `components/**`, `lib/**`, `test/**`), `package.json`, and the root framework configs (`next.config.*`, `tailwind.config.*`, `postcss.config.*`, `tsconfig*.json`, `eslint.config.*`, `jest.config.*`, `jest.setup.*`, `playwright.config.*`). v1.4.0 still refuses edits under `**/test/**` and `**/*.test.*` / `**/*.spec.*`, and never under `.github/**`. `@playwright/test` image bumps stay in CI, which derives the Playwright image from the lockfile.
 - Human pull requests are never repaired, approved, resolved, or merged.
 
 Every Dependabot PR shows one state on its `pr-repair` check and on the
@@ -27,7 +22,7 @@ Every Dependabot PR shows one state on its `pr-repair` check and on the
 
 ## Credentials
 
-Plan and publish use the `noah-portfolio-dependabot` App (`DEPENDABOT_CONTROLLER_APP_ID`, private key in the `dependabot-controller` environment). Inference uses only `AI_GATEWAY_API_KEY` from the `dependabot-dispatch` environment. Prepare and validate use a read-only `GITHUB_TOKEN`. No secret reaches candidate code.
+Plan and publish use the `noah-portfolio-dependabot` App (`DEPENDABOT_CONTROLLER_APP_ID`, private key in the `dependabot-controller` environment). Plan also receives `DEPENDABOT_AUTOMERGE_TOKEN` when that secret exists. v1.4.0 treats an empty approver token as optional: the plan job still succeeds. Without it, pr-repair does not ask Dependabot to rebase; the App updates a behind major once per head. Codex is requested for a replacement when `review.requireCodex` is true. The request uses the approver token when present and the App token otherwise. Codex answers only the approver account, so a missing token leaves the replacement at `waiting-review` (or `needs-human` if Codex reports an error). It is not queued for merge until Codex passes on that head. Inference uses only `AI_GATEWAY_API_KEY` from the `dependabot-dispatch` environment. Prepare and validate use a read-only `GITHUB_TOKEN`. No secret reaches candidate code.
 
 ## Model
 

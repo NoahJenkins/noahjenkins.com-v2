@@ -11,7 +11,7 @@
   },
   "eligibility": {
     "updates": {
-      "npm_and_yarn": "non-major",
+      "npm_and_yarn": "all",
       "github_actions": "all"
     },
     "securityMajors": true
@@ -21,18 +21,36 @@
       "app/**",
       "components/**",
       "lib/**",
-      "package.json"
+      "test/**",
+      "package.json",
+      "next.config.*",
+      "tailwind.config.*",
+      "postcss.config.*",
+      "tsconfig*.json",
+      "eslint.config.*",
+      "jest.config.*",
+      "jest.setup.*",
+      "playwright.config.*"
     ],
     "context": [
       "app/**",
       "components/**",
-      "lib/**"
+      "lib/**",
+      "next.config.*",
+      "tailwind.config.*",
+      "postcss.config.*",
+      "tsconfig*.json",
+      "eslint.config.*",
+      "jest.config.*",
+      "jest.setup.*",
+      "playwright.config.*"
     ],
     "limits": {
-      "repairPerPr": 2,
-      "reviewPerPr": 4,
+      "repairPerPr": 3,
+      "reviewPerPr": 3,
       "syncPerHead": 1,
-      "dailyModelTasks": 6
+      "dailyModelTasks": 4,
+      "monthlyModelTasks": 40
     }
   },
   "runtimes": [],
@@ -69,11 +87,12 @@
     }
   },
   "review": {
-    "requireCodex": false,
-    "agentLogins": []
+    "requireCodex": true,
+    "agentLogins": ["chatgpt-codex-connector[bot]"],
+    "originals": "major"
   },
   "merge": {
-    "originals": false,
+    "originals": "major",
     "approve": "none",
     "production": {
       "kind": "deployments",

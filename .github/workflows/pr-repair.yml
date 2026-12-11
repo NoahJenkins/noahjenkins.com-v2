@@ -4,9 +4,12 @@ name: PR repair
 # below). Policy: .github/pr-repair.json on main. It reuses the controller App
 # (dependabot-controller environment) and AI_GATEWAY_API_KEY
 # (dependabot-dispatch environment); each job receives only its own credential.
-# It acts only when PR_REPAIR_ENABLED=true. Original Dependabot PRs keep
-# merging through dependabot-auto-merge.yml; pr-repair repairs failing ones and
-# merges only its own validated replacements. See docs/pr-repair.md.
+# It acts only when PR_REPAIR_ENABLED=true. Semver-major npm updates are
+# repaired here and, once green, merged here. Patch, minor, GitHub Actions,
+# and security updates keep merging through dependabot-auto-merge.yml.
+# Plan receives DEPENDABOT_AUTOMERGE_TOKEN when that secret exists. v1.4.0
+# leaves the job successful when it is empty. A replacement still waits for
+# Codex and is not merged without that pass. See docs/pr-repair.md.
 #
 # Runs for failed CI on dependabot/** branches, for finished CI on its own
 # pr-repair/** replacement branches (green CI moves a replacement to review
@@ -43,7 +46,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
-      - uses: NoahJenkins/.github/pr-repair@9a08e157b33ce9e8099c1d697b48dc745321de6e # v1.1.1
+      - uses: NoahJenkins/.github/pr-repair@c846df4e4ca7b13e2d507eefcbf249d47357905d # v1.4.0
         with:
           mode: selftest
 
@@ -96,10 +99,11 @@ jobs:
         run: echo "::warning title=pr-repair::inactive; set the DEPENDABOT_CONTROLLER_APP_ID variable and DEPENDABOT_CONTROLLER_PRIVATE_KEY secret (see pr-repair/README.md)"
       - id: engine
         if: vars.DEPENDABOT_CONTROLLER_APP_ID != ''
-        uses: NoahJenkins/.github/pr-repair@9a08e157b33ce9e8099c1d697b48dc745321de6e # v1.1.1
+        uses: NoahJenkins/.github/pr-repair@c846df4e4ca7b13e2d507eefcbf249d47357905d # v1.4.0
         with:
           mode: plan
           token: ${{ steps.app.outputs.token }}
+          approver-token: ${{ secrets.DEPENDABOT_AUTOMERGE_TOKEN }}
           app-id: ${{ vars.DEPENDABOT_CONTROLLER_APP_ID }}
           app-slug: ${{ steps.app.outputs.app-slug }}
           enabled: ${{ vars.PR_REPAIR_ENABLED }}
@@ -121,7 +125,7 @@ jobs:
         task: ${{ fromJSON(needs.plan.outputs.tasks) }}
     steps:
       - if: matrix.task.kind != 'sync'
-        uses: NoahJenkins/.github/pr-repair@9a08e157b33ce9e8099c1d697b48dc745321de6e # v1.1.1
+        uses: NoahJenkins/.github/pr-repair@c846df4e4ca7b13e2d507eefcbf249d47357905d # v1.4.0
         with:
           mode: prepare
           token: ${{ github.token }}
@@ -141,7 +145,7 @@ jobs:
         task: ${{ fromJSON(needs.plan.outputs.tasks) }}
     steps:
       - if: matrix.task.kind != 'sync'
-        uses: NoahJenkins/.github/pr-repair@9a08e157b33ce9e8099c1d697b48dc745321de6e # v1.1.1
+        uses: NoahJenkins/.github/pr-repair@c846df4e4ca7b13e2d507eefcbf249d47357905d # v1.4.0
         with:
           mode: infer
           task: ${{ toJSON(matrix.task) }}
@@ -161,7 +165,7 @@ jobs:
         task: ${{ fromJSON(needs.plan.outputs.tasks) }}
     steps:
       - if: matrix.task.kind != 'review'
-        uses: NoahJenkins/.github/pr-repair@9a08e157b33ce9e8099c1d697b48dc745321de6e # v1.1.1
+        uses: NoahJenkins/.github/pr-repair@c846df4e4ca7b13e2d507eefcbf249d47357905d # v1.4.0
         with:
           mode: validate
           token: ${{ github.token }}
@@ -192,7 +196,7 @@ jobs:
           permission-issues: write
           permission-pull-requests: write
           permission-workflows: write
-      - uses: NoahJenkins/.github/pr-repair@9a08e157b33ce9e8099c1d697b48dc745321de6e # v1.1.1
+      - uses: NoahJenkins/.github/pr-repair@c846df4e4ca7b13e2d507eefcbf249d47357905d # v1.4.0
         with:
           mode: publish
           token: ${{ steps.app.outputs.token }}
