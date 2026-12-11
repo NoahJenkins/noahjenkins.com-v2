@@ -68,17 +68,80 @@ jobs:
     # ubuntu-latest is 26.04. install-deps for Firefox and WebKit apt-installs
     # about 185 packages (GStreamer and ffmpeg, ~140 MB) from the runner mirror,
     # which stalls past the 5-minute setup limit. The official image already
-    # has those libraries and the matching browser builds, so this job does not
-    # apt-install or download them. The tag is the locked @playwright/test
-    # version; --user 1001 matches the hosted runner's workspace owner, and
-    # --shm-size keeps Chromium from crashing on Docker's 64 MB /dev/shm.
-    container:
-      image: mcr.microsoft.com/playwright:v1.65.2-noble
-      options: --user 1001 --shm-size=2g
+    # has those libraries and the matching browser builds. The tag is derived
+    # here from the @playwright/test version locked in pnpm-lock.yaml, so a
+    # package bump does not edit this workflow. The published image's Node is
+    # not this repo's Node 24 (the 1.65 noble Dockerfile installs Node 26);
+    # setup-node still provides Node 24 and the test step mounts that prefix.
+    # --user 1001 matches the hosted runner's workspace owner, and --shm-size
+    # keeps Chromium from crashing on Docker's 64 MB /dev/shm. The host install
+    # skips the browser download; the binaries stay in the image.
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
     
     steps:
       - name: Checkout code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - name: Resolve Playwright image
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          if [[ -z "${GITHUB_ENV:-}" || ! -f "$GITHUB_ENV" ]]; then
+            echo "::error::Cannot select a Playwright image: GITHUB_ENV is not a writable file."
+            exit 1
+          fi
+          if [[ ! -f pnpm-lock.yaml ]]; then
+            echo "::error::Cannot select a Playwright image: pnpm-lock.yaml is missing."
+            exit 1
+          fi
+          version=$(
+            awk '
+              BEGIN { in_importers=0; in_root=0; in_dev=0; in_pw=0 }
+              /^importers:[[:space:]]*$/ { in_importers=1; next }
+              in_importers && /^[^ ]/ { in_importers=0; in_root=0; in_dev=0; in_pw=0 }
+              in_importers && /^  \.:[[:space:]]*$/ { in_root=1; in_dev=0; in_pw=0; next }
+              in_root && /^  [^ ]/ { in_root=0; in_dev=0; in_pw=0 }
+              in_root && /^    devDependencies:[[:space:]]*$/ { in_dev=1; in_pw=0; next }
+              in_dev && /^    [^ ]/ { in_dev=0; in_pw=0 }
+              in_dev && /^      [^ ]/ && index($0, "@playwright/test") && $0 ~ /:[[:space:]]*$/ { in_pw=1; next }
+              in_pw && /^      [^ ]/ { in_pw=0 }
+              in_pw && /^        version:[[:space:]]/ {
+                line=$0
+                sub(/^        version:[[:space:]]+/, "", line)
+                gsub(/["\047]/, "", line)
+                sub(/\(.*/, "", line)
+                gsub(/[[:space:]]/, "", line)
+                print line
+                exit
+              }
+            ' pnpm-lock.yaml
+          )
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            shown=$(printf '%s' "${version:-}" | tr -cd '[:alnum:]._+-' | cut -c1-80)
+            if [[ -z "$shown" ]]; then shown="<missing>"; fi
+            echo "::error::Cannot select a Playwright image: locked @playwright/test version '${shown}' in pnpm-lock.yaml is not a stable X.Y.Z release."
+            exit 1
+          fi
+          image="mcr.microsoft.com/playwright:v${version}-noble"
+          if ! http_code=$(curl -sS -o /dev/null -w '%{http_code}' -I --retry 2 --retry-delay 1 --max-time 20 \
+            -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' \
+            "https://mcr.microsoft.com/v2/playwright/manifests/v${version}-noble"); then
+            echo "::error::Could not verify Playwright image ${image} for locked @playwright/test ${version}: the registry request failed."
+            exit 1
+          fi
+          if [[ "$http_code" == "200" ]]; then
+            echo "PLAYWRIGHT_VERSION=${version}" >> "$GITHUB_ENV"
+            echo "Using Playwright image ${image}"
+          elif [[ "$http_code" == "404" ]]; then
+            echo "::error::Playwright image ${image} does not exist (registry HTTP 404) for locked @playwright/test ${version}. Publish that noble tag before using this version in CI."
+            exit 1
+          else
+            echo "::error::Could not verify Playwright image ${image} for locked @playwright/test ${version}: registry HTTP ${http_code}."
+            exit 1
+          fi
         
       - name: Setup Node.js
         timeout-minutes: 3
@@ -109,7 +172,35 @@ jobs:
         run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Run Playwright tests
-        run: pnpm test:ui
+        run: |
+          set -euo pipefail
+          version="${PLAYWRIGHT_VERSION:-}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Refusing to run Playwright tests: resolved @playwright/test version is not a stable X.Y.Z."
+            exit 1
+          fi
+          image="mcr.microsoft.com/playwright:v${version}-noble"
+          node_bin=$(readlink -f "$(command -v node)")
+          node_home=$(dirname "$(dirname "$node_bin")")
+          if [[ ! -x "${node_home}/bin/node" || ! -x "${node_home}/bin/corepack" ]]; then
+            echo "::error::Node prefix ${node_home} does not include both node and corepack."
+            exit 1
+          fi
+          docker run --rm \
+            --user 1001 \
+            --shm-size=2g \
+            --init \
+            -v "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}" \
+            -v "${node_home}:${node_home}:ro" \
+            -w "${GITHUB_WORKSPACE}" \
+            -e CI=true \
+            -e HOME=/tmp/pw-home \
+            -e NODE_HOME="${node_home}" \
+            -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+            -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+            -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+            "${image}" \
+            bash -c 'set -euo pipefail; mkdir -p "$HOME" /tmp/pw-bin; export PATH="/tmp/pw-bin:${NODE_HOME}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"; corepack enable --install-directory /tmp/pw-bin; pnpm test:ui'
         
       - name: Upload Playwright report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
