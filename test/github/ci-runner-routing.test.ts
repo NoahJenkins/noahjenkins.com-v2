@@ -1,7 +1,9 @@
 export {}
 
 const fs = require('node:fs')
+const os = require('node:os')
 const path = require('node:path')
+const { spawnSync } = require('node:child_process')
 const yaml = require('js-yaml')
 const workflow = yaml.load(fs.readFileSync(path.join(__dirname, '../../.github/workflows/ci.yml'), 'utf8'))
 const requiredChecks = require('../../scripts/branch-protection.json').required_status_checks.contexts
@@ -90,15 +92,95 @@ describe('CI setup budget and browser-cache policy', () => {
     const job = workflow.jobs['playwright-tests']
     // Firefox and WebKit system libraries on ubuntu 26.04 are the GStreamer
     // and ffmpeg stack. The runner apt mirror stalls while fetching them, so
-    // the job uses the image that already contains that stack and the browsers.
-    expect(job.container.image).toBe(`mcr.microsoft.com/playwright:v${version}-noble`)
-    expect(job.container.options).toBe('--user 1001 --shm-size=2g')
+    // the tests run in the image that already contains that stack and the browsers.
+    // The tag is computed from the lockfile in this job. A predecessor job would
+    // make this required check depend on another job, and GitHub treats a skipped
+    // required check as success.
+    expect(job.container).toBeUndefined()
+    expect(job.needs).toBeUndefined()
+    expect(job.if).toBeUndefined()
+    expect(job['runs-on']).toBe('ubuntu-latest')
+    expect(job.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD).toBe('1')
+    const checkout = job.steps.find((step: any) => step.name === 'Checkout code')
+    expect(checkout.with['persist-credentials']).toBe(false)
+    const resolve = job.steps.find((step: any) => step.name === 'Resolve Playwright image')
+    expect(resolve['timeout-minutes']).toBe(2)
+    expect(resolve['continue-on-error']).not.toBe(true)
     const commands = job.steps.map((step: any) => step.run || '').join('\n')
+    expect(commands).toContain('mcr.microsoft.com/playwright:v${version}-noble')
+    expect(commands).toContain('--user 1001')
+    expect(commands).toContain('--shm-size=2g')
     expect(commands).not.toContain('playwright install')
+    expect(commands).not.toContain('docker.sock')
+    expect(commands).not.toContain('--privileged')
+    expect(commands).not.toContain('GITHUB_TOKEN')
     expect(job.steps.some((step: any) => step.with?.path === '~/.cache/ms-playwright')).toBe(false)
     const projects = fs.readFileSync(path.join(__dirname, '../../playwright.config.ts'), 'utf8')
     for (const name of ['chromium', 'firefox', 'webkit', 'Mobile Chrome', 'Mobile Safari']) {
       expect(projects).toContain(`name: '${name}'`)
     }
+  })
+
+  function runResolve(lockText: string) {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'pw-image-'))
+    const envFile = path.join(cwd, 'github.env')
+    fs.writeFileSync(path.join(cwd, 'pnpm-lock.yaml'), lockText)
+    fs.writeFileSync(envFile, '')
+    const step = workflow.jobs['playwright-tests'].steps.find((item: any) => item.name === 'Resolve Playwright image')
+    const result = spawnSync('bash', ['-c', step.run], {
+      cwd,
+      env: { ...process.env, GITHUB_ENV: envFile },
+      encoding: 'utf8',
+    })
+    const saved = fs.readFileSync(envFile, 'utf8')
+    fs.rmSync(cwd, { recursive: true, force: true })
+    return { status: result.status, stdout: result.stdout || '', stderr: result.stderr || '', saved }
+  }
+
+  function lockWithVersion(version: string) {
+    return [
+      'importers:',
+      '',
+      '  .:',
+      '    devDependencies:',
+      "      '@playwright/test':",
+      '        specifier: ^1.2.3',
+      `        version: ${version}`,
+      '',
+    ].join('\n')
+  }
+
+  test('the resolver selects the noble image for the locked version', () => {
+    const lockPath = path.join(__dirname, '../../pnpm-lock.yaml')
+    const lock = yaml.load(fs.readFileSync(lockPath, 'utf8'))
+    const version = lock.importers['.'].devDependencies['@playwright/test'].version
+    const result = runResolve(fs.readFileSync(lockPath, 'utf8'))
+    expect(result.status).toBe(0)
+    expect(result.saved).toBe(`PLAYWRIGHT_VERSION=${version}\n`)
+    expect(result.stdout).toContain(`Using Playwright image mcr.microsoft.com/playwright:v${version}-noble`)
+  }, 30000)
+
+  test('the resolver strips a peer suffix and still requires the published image', () => {
+    const result = runResolve(lockWithVersion('1.65.2(@playwright/test@1.65.2)'))
+    expect(result.status).toBe(0)
+    expect(result.saved).toBe('PLAYWRIGHT_VERSION=1.65.2\n')
+  }, 30000)
+
+  test('the resolver fails when the noble image is not published', () => {
+    const result = runResolve(lockWithVersion('9.9.9'))
+    expect(result.status).not.toBe(0)
+    expect(`${result.stdout}\n${result.stderr}`).toContain('Playwright image mcr.microsoft.com/playwright:v9.9.9-noble does not exist')
+    expect(result.saved).not.toContain('PLAYWRIGHT_VERSION=')
+  }, 30000)
+
+  test('the resolver rejects a version that is not a stable release', () => {
+    const marker = path.join(os.tmpdir(), `pw-pwned-${process.pid}`)
+    fs.rmSync(marker, { force: true })
+    const result = runResolve(lockWithVersion(`1.2.3;$(touch ${marker})`))
+    expect(result.status).not.toBe(0)
+    expect(fs.existsSync(marker)).toBe(false)
+    expect(result.saved).not.toContain('PLAYWRIGHT_VERSION=')
+    expect(`${result.stdout}\n${result.stderr}`).toContain('not a stable X.Y.Z release')
+    fs.rmSync(marker, { force: true })
   })
 })

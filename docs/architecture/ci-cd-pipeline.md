@@ -51,7 +51,7 @@ no infrastructure or runner access policy.
 - Security audit, Jest, and TypeScript jobs stop after 10 minutes. Build and Playwright jobs stop after 15 minutes. Dependency Review stops after 5 minutes.
 - Each package, browser, or Linux-library install stops after 5 minutes; Node/pnpm setup after 3 minutes; explicit cache operations after 2 minutes. Setup failures fail the job. Do not retry timed-out setup automatically or raise its limit to obtain a green result.
 - The pnpm content-addressed store is cached; `node_modules` is not cached. Frozen installs with `--prefer-offline` validate the lockfile, reuse downloaded packages, and run required lifecycle scripts.
-- Playwright runs on `ubuntu-latest` inside `mcr.microsoft.com/playwright:v<locked version>-noble` as uid 1001, with a 2 GB `/dev/shm`. The image already contains the system libraries and browser builds for that `@playwright/test` version, so the job does not apt-install them and does not download browsers. The image tag is the version locked in `pnpm-lock.yaml`; a Playwright bump updates the tag in the same change. Chromium, Firefox, WebKit, Mobile Chrome, and Mobile Safari all still run.
+- Playwright runs on `ubuntu-latest`. The job reads the `@playwright/test` version locked for the root devDependency in `pnpm-lock.yaml` and runs the tests in `mcr.microsoft.com/playwright:v<that version>-noble` as uid 1001, with a 2 GB `/dev/shm`. The image already contains the system libraries and browser builds for that version, so the job does not apt-install them and does not download browsers. A missing noble tag fails the job. Chromium, Firefox, WebKit, Mobile Chrome, and Mobile Safari all still run.
 - Existing concurrency cancellation, required check names, platform routing, and test coverage remain unchanged. Failure artifacts remain available.
 
 ## Pipeline Stages
@@ -74,14 +74,15 @@ Steps:
 Purpose: end-to-end UI validation and artifact retention.
 
 Steps:
-1. Checkout
-2. Setup Node.js 24
-3. Setup pnpm
-4. Set `STORE_PATH`
-5. Setup pnpm cache
-6. Install dependencies from the pnpm store with a frozen lockfile
-7. Run tests: `pnpm test:ui` (system libraries and browsers come from the job container)
-8. Always upload artifacts (`actions/upload-artifact@v4`):
+1. Checkout without persisting credentials (the workspace is mounted into the test container)
+2. Read the locked `@playwright/test` version from `pnpm-lock.yaml` and require registry HTTP 200 for `mcr.microsoft.com/playwright:v<version>-noble`
+3. Setup Node.js 24
+4. Setup pnpm
+5. Set `STORE_PATH`
+6. Setup pnpm cache
+7. Install dependencies from the pnpm store with a frozen lockfile and browser download skipped
+8. Run `pnpm test:ui` in that image as uid 1001 with a 2 GB `/dev/shm`, mounting the workspace and the Node 24 prefix
+9. Always upload artifacts (`actions/upload-artifact@v4`):
    - `playwright-report/` as `playwright-report`
    - `test-results/` as `playwright-test-results`
    - retention: 30 days
@@ -225,7 +226,7 @@ Vercel preview and production deployments are handled by the Git integration out
 - Action:
   - Inspect uploaded `playwright-report` and `playwright-test-results` artifacts
   - Reproduce locally with `pnpm test:ui`
-  - Confirm the container image tag matches the `@playwright/test` version in `pnpm-lock.yaml`. A mismatch cannot find the browser executables. The job does not run `playwright install-deps`.
+  - The job selects `mcr.microsoft.com/playwright:v<locked version>-noble` from `pnpm-lock.yaml` and fails if that manifest is not published. It does not run `playwright install-deps`.
 
 ### Build verification failure (`.next` not found)
 - Symptom: `Build Check` fails at output verification.
