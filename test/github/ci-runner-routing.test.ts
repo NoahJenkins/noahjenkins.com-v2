@@ -121,20 +121,40 @@ describe('CI setup budget and browser-cache policy', () => {
     }
   })
 
-  function runResolve(lockText: string) {
+  function runResolve(lockText: string, httpCode = '200', fail = false) {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'pw-image-'))
+    const bin = path.join(cwd, 'bin')
     const envFile = path.join(cwd, 'github.env')
+    const log = path.join(cwd, 'curl.log')
+    fs.mkdirSync(bin)
+    // The workflow calls curl. Jest must not depend on mcr.microsoft.com.
+    fs.writeFileSync(path.join(bin, 'curl'), `#!/bin/bash
+printf '%s\\n' "$*" >> "$CURL_LOG"
+if [ "\${CURL_FAIL:-}" = "1" ]; then
+  echo "curl: network down" >&2
+  exit 7
+fi
+printf '%s' "\${CURL_HTTP_CODE:-200}"
+`, { mode: 0o755 })
     fs.writeFileSync(path.join(cwd, 'pnpm-lock.yaml'), lockText)
     fs.writeFileSync(envFile, '')
     const step = workflow.jobs['playwright-tests'].steps.find((item: any) => item.name === 'Resolve Playwright image')
     const result = spawnSync('bash', ['-c', step.run], {
       cwd,
-      env: { ...process.env, GITHUB_ENV: envFile },
+      env: {
+        ...process.env,
+        PATH: `${bin}:${process.env.PATH}`,
+        GITHUB_ENV: envFile,
+        CURL_LOG: log,
+        CURL_HTTP_CODE: httpCode,
+        CURL_FAIL: fail ? '1' : '',
+      },
       encoding: 'utf8',
     })
     const saved = fs.readFileSync(envFile, 'utf8')
+    const calls = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : ''
     fs.rmSync(cwd, { recursive: true, force: true })
-    return { status: result.status, stdout: result.stdout || '', stderr: result.stderr || '', saved }
+    return { status: result.status, stdout: result.stdout || '', stderr: result.stderr || '', saved, calls }
   }
 
   function lockWithVersion(version: string) {
@@ -154,32 +174,44 @@ describe('CI setup budget and browser-cache policy', () => {
     const lockPath = path.join(__dirname, '../../pnpm-lock.yaml')
     const lock = yaml.load(fs.readFileSync(lockPath, 'utf8'))
     const version = lock.importers['.'].devDependencies['@playwright/test'].version
-    const result = runResolve(fs.readFileSync(lockPath, 'utf8'))
+    const result = runResolve(fs.readFileSync(lockPath, 'utf8'), '200')
     expect(result.status).toBe(0)
     expect(result.saved).toBe(`PLAYWRIGHT_VERSION=${version}\n`)
     expect(result.stdout).toContain(`Using Playwright image mcr.microsoft.com/playwright:v${version}-noble`)
-  }, 30000)
+    expect(result.calls).toContain(`https://mcr.microsoft.com/v2/playwright/manifests/v${version}-noble`)
+  })
 
   test('the resolver strips a peer suffix and still requires the published image', () => {
-    const result = runResolve(lockWithVersion('1.65.2(@playwright/test@1.65.2)'))
+    const result = runResolve(lockWithVersion('1.65.2(@playwright/test@1.65.2)'), '200')
     expect(result.status).toBe(0)
     expect(result.saved).toBe('PLAYWRIGHT_VERSION=1.65.2\n')
-  }, 30000)
+    expect(result.calls).toContain('https://mcr.microsoft.com/v2/playwright/manifests/v1.65.2-noble')
+  })
 
   test('the resolver fails when the noble image is not published', () => {
-    const result = runResolve(lockWithVersion('9.9.9'))
+    const result = runResolve(lockWithVersion('9.9.9'), '404')
     expect(result.status).not.toBe(0)
     expect(`${result.stdout}\n${result.stderr}`).toContain('Playwright image mcr.microsoft.com/playwright:v9.9.9-noble does not exist')
     expect(result.saved).not.toContain('PLAYWRIGHT_VERSION=')
-  }, 30000)
+    expect(result.calls).toContain('https://mcr.microsoft.com/v2/playwright/manifests/v9.9.9-noble')
+  })
+
+  test('the resolver fails when the registry request fails', () => {
+    const result = runResolve(lockWithVersion('1.65.2'), '200', true)
+    expect(result.status).not.toBe(0)
+    expect(`${result.stdout}\n${result.stderr}`).toContain('the registry request failed')
+    expect(result.saved).not.toContain('PLAYWRIGHT_VERSION=')
+    expect(result.calls).toContain('https://mcr.microsoft.com/v2/playwright/manifests/v1.65.2-noble')
+  })
 
   test('the resolver rejects a version that is not a stable release', () => {
     const marker = path.join(os.tmpdir(), `pw-pwned-${process.pid}`)
     fs.rmSync(marker, { force: true })
-    const result = runResolve(lockWithVersion(`1.2.3;$(touch ${marker})`))
+    const result = runResolve(lockWithVersion(`1.2.3;$(touch ${marker})`), '200')
     expect(result.status).not.toBe(0)
     expect(fs.existsSync(marker)).toBe(false)
     expect(result.saved).not.toContain('PLAYWRIGHT_VERSION=')
+    expect(result.calls).toBe('')
     expect(`${result.stdout}\n${result.stderr}`).toContain('not a stable X.Y.Z release')
     fs.rmSync(marker, { force: true })
   })
