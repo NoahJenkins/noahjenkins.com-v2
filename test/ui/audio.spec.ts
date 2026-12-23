@@ -15,6 +15,8 @@ test.describe('Playback', () => {
   test.beforeEach(async ({ page, browserName }) => {
     // Playwright's WebKit build has no MP3 support on every system.
     test.skip(browserName === 'webkit' && process.platform === 'linux', 'needs an MP3 decoder');
+    // Firefox stops with OnMediaSinkAudioError. It still runs these tests on a computer with sound.
+    test.skip(browserName === 'firefox' && !!process.env['CI'], 'the CI container has no sound output');
     await page.goto('/voices');
   });
 
