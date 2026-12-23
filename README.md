@@ -483,7 +483,7 @@ This project implements a comprehensive continuous integration and deployment pi
 **Triggers:** Push and Pull Requests to `main` branch
 
 **Jobs:**
-1. **Jest Tests** (Node.js 24; the name is kept because branch protection requires it, but the job runs `node --test`)
+1. **Unit Tests** (Node.js 24)
    - Installs dependencies with pnpm and proper caching
    - Runs unit and integration tests
    - Tests utility functions, API integration, command processor, CSS generation
@@ -574,7 +574,7 @@ This project implements a comprehensive continuous integration and deployment pi
 ### Monitoring & Alerts
 
 - **Test Results:** Available in GitHub Actions tab with detailed logs
-- **Coverage Reports:** Printed in the Jest Tests job log (`node --test --experimental-test-coverage`)
+- **Coverage Reports:** Printed in the Unit Tests job log (`node --test --experimental-test-coverage`)
 - **Build Status:** Visible in pull requests and commit history
 - **Deployment Status:** Real-time updates in Vercel dashboard
 - **Performance Metrics:** Vercel Analytics for user experience monitoring

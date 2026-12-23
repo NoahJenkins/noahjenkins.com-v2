@@ -10,7 +10,7 @@ This repository uses two GitHub Actions workflows for validation:
   - `push` to `main`
   - `pull_request` targeting `main`
 - **Execution model**
-  - Four independent jobs run on `ubuntu-latest` in **CI**: `jest-tests`, `playwright-tests`, `typecheck`, `build`
+  - Four independent jobs run on `ubuntu-latest` in **CI**: `unit-tests`, `playwright-tests`, `typecheck`, `build`
   - Workflow-level concurrency cancels in-progress runs for the same ref:
     - `group: ${{ github.workflow }}-${{ github.ref }}`
     - `cancel-in-progress: true`
@@ -58,8 +58,8 @@ no infrastructure or runner access policy.
 
 ### 1) Test Stage
 
-#### Job: `jest-tests` (Jest Tests)
-Purpose: unit/integration validation with Node's built-in test runner. The job keeps its old name because branch protection requires that check name.
+#### Job: `unit-tests` (Unit Tests)
+Purpose: unit/integration validation with Node's built-in test runner.
 
 Steps:
 1. Checkout (`actions/checkout@v4`)
