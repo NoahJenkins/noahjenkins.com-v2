@@ -64,7 +64,7 @@ describe('public repository CI runner policy', () => {
 
 describe('CI setup budget and browser-cache policy', () => {
   const limits: Record<string, number> = {
-    'jest-tests': 10, 'playwright-tests': 15, typecheck: 10, build: 15,
+    'unit-tests': 10, 'playwright-tests': 15, typecheck: 10, build: 15,
   }
 
   for (const [name, limit] of Object.entries(limits)) {

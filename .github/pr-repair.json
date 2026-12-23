@@ -2,7 +2,7 @@
   "version": 1,
   "ci": {
     "requiredChecks": [
-      "Jest Tests",
+      "Unit Tests",
       "Playwright Tests",
       "TypeScript Check",
       "Build Check",
@@ -28,8 +28,6 @@
       "postcss.config.*",
       "tsconfig*.json",
       "eslint.config.*",
-      "jest.config.*",
-      "jest.setup.*",
       "playwright.config.*"
     ],
     "context": [
@@ -41,8 +39,6 @@
       "postcss.config.*",
       "tsconfig*.json",
       "eslint.config.*",
-      "jest.config.*",
-      "jest.setup.*",
       "playwright.config.*"
     ],
     "limits": {

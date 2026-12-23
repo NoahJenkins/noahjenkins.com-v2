@@ -3,7 +3,7 @@
     "strict": true,
     "contexts": [
       "Dependency Review",
-      "Jest Tests",
+      "Unit Tests",
       "Playwright Tests",
       "TypeScript Check",
       "Build Check"
