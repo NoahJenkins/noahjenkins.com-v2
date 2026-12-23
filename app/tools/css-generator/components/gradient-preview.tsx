@@ -1,6 +1,5 @@
 "use client"
 
-import { motion } from "framer-motion"
 import { useState } from "react"
 
 interface GradientPreviewProps {
@@ -37,12 +36,9 @@ export function GradientPreview({ gradient }: GradientPreviewProps) {
 
       {/* Preview Container */}
       <div className="relative">
-        <motion.div
+        <div
           key={`${previewMode}-${gradient}`}
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.3 }}
-          className="w-full h-64 rounded-xl border border-gray-700 overflow-hidden"
+          className="enter [--enter-from:scale(0.95)] [animation-duration:0.3s] w-full h-64 rounded-xl border border-gray-700 overflow-hidden"
         >
           {previewMode === 'box' && (
             <div
@@ -64,17 +60,15 @@ export function GradientPreview({ gradient }: GradientPreviewProps) {
 
           {previewMode === 'button' && (
             <div className="w-full h-full bg-gray-900 flex items-center justify-center">
-              <motion.button
-                className="px-8 py-4 text-white font-semibold rounded-xl shadow-lg"
+              <button
+                className="px-8 py-4 text-white font-semibold rounded-xl shadow-lg transition-transform hover:scale-105 active:scale-95"
                 style={{ background: gradient }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
               >
                 Click Me
-              </motion.button>
+              </button>
             </div>
           )}
-        </motion.div>
+        </div>
 
         {/* Gradient Info Overlay */}
         <div className="absolute top-4 right-4 bg-black/70 backdrop-blur-sm rounded-lg px-3 py-2">

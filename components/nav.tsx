@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { motion } from 'framer-motion'
 import { useState } from 'react'
 
 const navItems = {
@@ -49,15 +48,7 @@ export function Navbar() {
                     {name}
                   </span>
                   {isActive && (
-                    <motion.div
-                      className="absolute inset-0 bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] rounded-lg"
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{
-                        duration: 0.2,
-                        ease: "easeOut"
-                      }}
-                    />
+                    <div className="enter [--enter-from:scale(0.95)] [animation-duration:0.2s] absolute inset-0 bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] rounded-lg" />
                   )}
                   {!isActive && (
                     <div className="absolute inset-0 bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] rounded-lg opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
@@ -112,12 +103,7 @@ function MobileNav({ navItems, currentPath }: { navItems: Record<string, { name:
       </button>
 
       {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          className="absolute top-16 left-0 right-0 bg-black/95 backdrop-blur-sm border-b border-gray-800 py-4"
-        >
+        <div className="enter [--enter-from:translateY(-10px)] [animation-duration:0.2s] absolute top-16 left-0 right-0 bg-black/95 backdrop-blur-sm border-b border-gray-800 py-4">
           <div className="max-w-6xl mx-auto px-4">
             <div className="flex flex-col space-y-2">
               {Object.entries(navItems).map(([path, { name }]) => {
@@ -139,7 +125,7 @@ function MobileNav({ navItems, currentPath }: { navItems: Record<string, { name:
               })}
             </div>
           </div>
-        </motion.div>
+        </div>
       )}
     </>
   )

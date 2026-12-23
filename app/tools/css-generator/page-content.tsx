@@ -1,9 +1,6 @@
-"use client"
-
 // Static generation - this page doesn't change often
 export const dynamic = 'force-static'
 
-import { motion } from "framer-motion"
 import { Palette, Code, Download, Wand2 } from "lucide-react"
 import { ScrollReveal } from "@/components/animations/scroll-reveal"
 import { GradientGenerator } from "./components/gradient-generator"
@@ -44,11 +41,7 @@ export default function CSSGeneratorPage() {
         </div>
         
         <div className="max-w-4xl mx-auto text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
+          <div className="enter">
             <div className="w-32 h-32 mx-auto mb-8 rounded-full bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] p-1">
               <div className="w-full h-full rounded-full bg-black flex items-center justify-center">
                 <Palette className="h-16 w-16 text-[#fecb3e]" />
@@ -65,16 +58,11 @@ export default function CSSGeneratorPage() {
               and multiple export formats.
             </p>
             
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="flex items-center justify-center space-x-2 text-gray-400 mb-8"
-            >
+            <div className="enter [animation-delay:0.3s] flex items-center justify-center space-x-2 text-gray-400 mb-8">
               <Code className="h-5 w-5 text-[#fecb3e]" />
               <span>Interactive gradient designer</span>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -90,10 +78,7 @@ export default function CSSGeneratorPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
             {features.map((feature, index) => (
               <ScrollReveal key={feature.title} delay={index * 0.1}>
-                <motion.div
-                  className="bg-black/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6 hover:border-[#fecb3e]/30 transition-all duration-300"
-                  whileHover={{ y: -5 }}
-                >
+                <div className="bg-black/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6 hover:border-[#fecb3e]/30 hover:-translate-y-[5px] transition-all duration-300">
                   <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] flex items-center justify-center mb-4">
                     <feature.icon className="h-6 w-6 text-black" />
                   </div>
@@ -101,7 +86,7 @@ export default function CSSGeneratorPage() {
                   <p className="text-gray-300 text-sm leading-relaxed">
                     {feature.description}
                   </p>
-                </motion.div>
+                </div>
               </ScrollReveal>
             ))}
           </div>

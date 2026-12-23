@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useCallback } from "react"
-import { motion } from "framer-motion"
 import { Copy, Check, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -136,19 +135,16 @@ module.exports = {
       </div>
 
       {/* Code Display */}
-      <motion.div
+      <div
         key={`${outputFormat}-${gradient}`}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="relative"
+        className="enter [--enter-from:translateY(10px)] [animation-duration:0.3s] relative"
       >
         <pre className="bg-gray-900 border border-gray-700 rounded-lg p-4 overflow-x-auto text-sm">
           <code className="text-gray-300 font-mono whitespace-pre">
             {generateCode(outputFormat, gradient)}
           </code>
         </pre>
-      </motion.div>
+      </div>
 
       {/* Quick CSS Copy */}
       <div className="bg-black/30 rounded-lg p-4 border border-gray-800">

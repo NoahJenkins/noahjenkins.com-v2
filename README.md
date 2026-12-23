@@ -27,7 +27,7 @@ A modern, full-stack portfolio website and blog built with Next.js 15, Tailwind 
 │   ├── connections/              # Social media landing page (for presentations)
 │   │   └── page.tsx              # QR code-friendly social links showcase
 │   ├── components/               # Shared app-specific components
-│   │   ├── animations/           # Framer Motion animation components
+│   │   ├── animations/           # CSS-driven animation components
 │   │   ├── layout/               # Layout-specific components
 │   │   ├── ui/                   # Reusable UI components
 │   │   ├── footer.tsx            # Site footer
@@ -159,7 +159,7 @@ Deploy easily to [Vercel](https://vercel.com/) or any platform supporting Next.j
   - Social media links (GitHub, LinkedIn, Twitter, Email)
   - Featured work cards (Cloud Solutions, Web Development, Voice Acting)
   - Call-to-action section with links to About and Projects
-- **UI Elements:** Button, Card, Typewriter, ScrollReveal, GradientAnimation, Framer Motion animations
+- **UI Elements:** Button, Card, Typewriter, ScrollReveal, GradientAnimation, CSS animations
 - **Features:** Responsive design, scroll indicators, hover effects, gradient text
 
 ### About Page (`/about`)

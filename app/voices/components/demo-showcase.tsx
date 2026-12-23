@@ -1,6 +1,3 @@
-"use client"
-
-import { motion } from "framer-motion"
 import { ScrollReveal } from "@/components/animations/scroll-reveal"
 import { AudioPlayer } from "./audio-player"
 
@@ -73,22 +70,18 @@ export function DemoShowcase() {
               e-learning content, and custom voice projects. Let's discuss your next project!
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <motion.a
+              <a
                 href="mailto:voice@noahjenkins.com"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-6 py-3 bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] text-black font-semibold rounded-lg hover:from-[#ffb43f] hover:to-[#fecb3e] transition-all duration-300"
+                className="px-6 py-3 bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] text-black font-semibold rounded-lg hover:from-[#ffb43f] hover:to-[#fecb3e] hover:scale-105 active:scale-95 transition-all duration-300"
               >
                 Get a Custom Quote
-              </motion.a>
-              <motion.a
+              </a>
+              <a
                 href="/projects#acting"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-6 py-3 border-2 border-[#fecb3e] text-[#fecb3e] font-semibold rounded-lg hover:bg-[#fecb3e] hover:text-black transition-all duration-300"
+                className="px-6 py-3 border-2 border-[#fecb3e] text-[#fecb3e] font-semibold rounded-lg hover:bg-[#fecb3e] hover:text-black hover:scale-105 active:scale-95 transition-all duration-300"
               >
                 View Full Portfolio
-              </motion.a>
+              </a>
             </div>
           </div>
         </ScrollReveal>

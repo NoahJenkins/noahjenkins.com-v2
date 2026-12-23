@@ -1,6 +1,3 @@
-"use client"
-
-import { motion } from "framer-motion"
 import { Download, Calendar, MapPin } from "lucide-react"
 import { GithubIcon as Github } from "@/components/icons/brand-icons"
 import type { GitHubStats } from "../../lib/github-api"
@@ -21,11 +18,7 @@ export default function AboutView({ readmeHtml, stats }: { readmeHtml: string; s
         </div>
         
         <div className="max-w-4xl mx-auto text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
+          <div className="enter">
             <div className="w-32 h-32 mx-auto mb-8 rounded-full bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] p-1">
               <div className="w-full h-full rounded-full bg-black flex items-center justify-center">
                 <Github className="h-16 w-16 text-[#fecb3e]" />
@@ -64,7 +57,7 @@ export default function AboutView({ readmeHtml, stats }: { readmeHtml: string; s
                 </a>
               </Button>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
