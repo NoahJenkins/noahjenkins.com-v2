@@ -1,6 +1,3 @@
-"use client"
-
-import { motion } from "framer-motion"
 import { Star, GitFork, ExternalLink } from "lucide-react"
 import { GitHubRepo } from "../../lib/github-api"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./card"
@@ -35,12 +32,11 @@ export function RepoCard({ repo, index }: RepoCardProps) {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
+    <div
+      className="enter [animation-duration:0.5s]"
+      style={{ animationDelay: `${index * 0.1}s` }}
     >
-      <Card className="h-full group hover:scale-[1.02] transition-transform duration-300">
+      <Card className="h-full group">
         <CardHeader>
           <div className="flex items-start justify-between">
             <div className="flex-1">
@@ -88,6 +84,6 @@ export function RepoCard({ repo, index }: RepoCardProps) {
           </div>
         </CardContent>
       </Card>
-    </motion.div>
+    </div>
   )
 }

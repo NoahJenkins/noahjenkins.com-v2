@@ -1,6 +1,3 @@
-"use client"
-
-import { motion } from "framer-motion"
 import { GitFork, Star, Users, Folder, Code } from "lucide-react"
 import { GitHubStats } from "../../lib/github-api"
 import { Card, CardContent, CardHeader, CardTitle } from "./card"
@@ -24,11 +21,10 @@ export function GitHubStatsComponent({ stats }: GitHubStatsProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       {statItems.map((item, index) => (
-        <motion.div
+        <div
           key={item.label}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: index * 0.1 }}
+          className="enter [animation-duration:0.5s]"
+          style={{ animationDelay: `${index * 0.1}s` }}
         >
           <Card className="text-center">
             <CardHeader className="pb-2">
@@ -41,16 +37,11 @@ export function GitHubStatsComponent({ stats }: GitHubStatsProps) {
               <p className="text-sm text-gray-400">{item.label}</p>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       ))}
       
       {/* Languages Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.4 }}
-        className="md:col-span-2 lg:col-span-4"
-      >
+      <div className="enter [animation-duration:0.5s] [animation-delay:0.4s] md:col-span-2 lg:col-span-4">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center">
@@ -71,7 +62,7 @@ export function GitHubStatsComponent({ stats }: GitHubStatsProps) {
             </div>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
     </div>
   )
 }

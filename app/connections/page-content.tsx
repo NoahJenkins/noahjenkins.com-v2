@@ -1,6 +1,3 @@
-"use client"
-
-import { motion } from "framer-motion"
 import { Home, ExternalLink } from "lucide-react"
 import { GithubIcon as Github, LinkedinIcon as Linkedin, TwitterIcon as XIcon } from "@/components/icons/brand-icons"
 import { Button } from "@/components/ui/button"
@@ -42,34 +39,21 @@ export default function ConnectionsPage() {
     <main className="min-h-screen bg-black text-white overflow-hidden">
       <section className="relative min-h-screen flex items-center justify-center px-4">
         <div className="text-center max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="mb-12 mt-8"
-          >
+          <div className="enter mb-12 mt-8">
             <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] bg-clip-text text-transparent">
               Let's Connect
             </h1>
             <p className="text-xl md:text-2xl text-gray-300 mb-8">
               Find me across the web
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto"
-          >
+          <div className="enter [animation-delay:0.5s] grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
             {connections.map((connection, index) => (
-              <motion.div
+              <div
                 key={connection.title}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.7 + index * 0.1 }}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+                className="enter [animation-duration:0.6s] transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                style={{ animationDelay: `${0.7 + index * 0.1}s` }}
               >
                 <Card className="h-full group cursor-pointer border-white/10 bg-white/5 backdrop-blur-sm">
                   <CardHeader className="text-center">
@@ -97,9 +81,9 @@ export default function ConnectionsPage() {
                     </Button>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
 
         </div>
       </section>

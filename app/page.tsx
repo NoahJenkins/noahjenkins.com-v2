@@ -1,6 +1,3 @@
-"use client"
-
-import { motion } from "framer-motion"
 import { ArrowRight, Mail, Code, Mic, FileText } from "lucide-react"
 import { GithubIcon as Github, LinkedinIcon as Linkedin, TwitterIcon as Twitter } from "@/components/icons/brand-icons"
 import Link from "next/link"
@@ -20,12 +17,7 @@ export default function HomePage() {
         </GradientAnimation>
         
         <div className="relative z-20 text-center max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="mb-8"
-          >
+          <div className="enter mb-8">
             <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] bg-clip-text text-transparent">
               Noah Jenkins
             </h1>
@@ -37,24 +29,14 @@ export default function HomePage() {
                 className="block"
               />
             </div>
-          </motion.div>
+          </div>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.5 }}
-            className="text-lg md:text-xl text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed"
-          >
+          <p className="enter [animation-delay:0.2s] text-lg md:text-xl text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed">
             Passionate about building scalable cloud solutions, crafting elegant web experiences, 
             and bringing stories to life through voice. Always exploring the intersection of technology and creativity.
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 2 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center mb-16"
-          >
+          <div className="enter [animation-delay:0.4s] flex flex-col sm:flex-row gap-4 justify-center mb-16">
             <Button size="lg" className="group" asChild>
               <a href="/projects" className="flex items-center">
                 View My Work
@@ -72,15 +54,10 @@ export default function HomePage() {
                 Resume
               </a>
             </Button>
-          </motion.div>
+          </div>
 
           {/* Social Links */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 2.5 }}
-            className="flex justify-center space-x-6"
-          >
+          <div className="enter [animation-delay:0.6s] flex justify-center space-x-6">
             {[
               {
                 icon: Github,
@@ -103,42 +80,29 @@ export default function HomePage() {
                 label: "Email",
               },
             ].map(({ icon: Icon, href, label }) => (
-              <motion.a
+              <a
                 key={label}
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 rounded-full bg-white/10 hover:bg-gradient-to-r hover:from-[#fecb3e] hover:to-[#ffb43f] transition-all duration-300 group"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
+                className="p-3 rounded-full bg-white/10 hover:bg-gradient-to-r hover:from-[#fecb3e] hover:to-[#ffb43f] transition-all duration-300 hover:scale-110 active:scale-90 group"
                 aria-label={label}
               >
                 <Icon className="h-6 w-6 group-hover:text-black transition-colors" />
                 <span className="sr-only">{label}</span>
-              </motion.a>
+              </a>
             ))}
-          </motion.div>
+          </div>
         </div>
 
         {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 3 }}
-          className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
-        >
-          <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-            className="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center"
-          >
-            <motion.div
-              animate={{ y: [0, 12, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-              className="w-1 h-3 bg-gradient-to-b from-[#fecb3e] to-[#ffb43f] rounded-full mt-2"
+        <div className="enter [--enter-from:none] [animation-duration:1s] [animation-delay:1s] absolute bottom-8 left-1/2 transform -translate-x-1/2">
+          <div className="bob [--bob:10px] w-6 h-10 border-2 border-white/30 rounded-full flex justify-center">
+            <div
+              className="bob [--bob:12px] w-1 h-3 bg-gradient-to-b from-[#fecb3e] to-[#ffb43f] rounded-full mt-2"
             />
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </section>
 
       {/* Featured Work Section */}

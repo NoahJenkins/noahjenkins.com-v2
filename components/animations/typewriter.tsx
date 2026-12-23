@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { motion } from "framer-motion"
+import { cn } from "../../lib/utils"
 
 interface TypewriterProps {
   text: string
@@ -26,18 +26,9 @@ export function Typewriter({ text, delay = 0, speed = 50, className }: Typewrite
   }, [currentIndex, delay, speed, text])
 
   return (
-    <motion.span 
-      className={className}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-    >
+    <span className={cn("enter [--enter-from:none] [animation-duration:0.5s]", className)}>
       {displayText}
-      <motion.span
-        animate={{ opacity: [1, 0] }}
-        transition={{ duration: 0.8, repeat: Infinity, repeatType: "reverse" }}
-        className="inline-block w-0.5 h-6 bg-current ml-1"
-      />
-    </motion.span>
+      <span className="blink inline-block w-0.5 h-6 bg-current ml-1" />
+    </span>
   )
 }

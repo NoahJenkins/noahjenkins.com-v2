@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react"
-import { motion } from "framer-motion"
 import { Play, Pause, SkipBack, SkipForward, Volume2, Download } from "lucide-react"
 import WaveSurfer from "wavesurfer.js"
 import { Waveform } from "./waveform"
@@ -137,12 +136,7 @@ export function AudioPlayer({
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="bg-black/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6 hover:border-[#fecb3e]/30 transition-all duration-300"
-    >
+    <div className="enter [animation-duration:0.5s] bg-black/50 backdrop-blur-sm border border-gray-800 rounded-xl p-6 hover:border-[#fecb3e]/30 transition-all duration-300">
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1">
@@ -254,6 +248,6 @@ export function AudioPlayer({
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }

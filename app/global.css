@@ -237,3 +237,70 @@ table {
 .slider::-moz-range-thumb:hover {
   box-shadow: 0 4px 8px rgba(254, 203, 62, 0.3);
 }
+
+/* Animations. Entrances run in CSS from first paint, so text never waits for
+   hydration. Set --enter-from to change the starting transform. */
+@property --enter-from {
+  syntax: '*';
+  inherits: false;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: var(--enter-from, translateY(20px));
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(var(--bob));
+  }
+}
+
+@keyframes blink {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@layer components {
+  .enter {
+    animation: enter 0.8s ease-out backwards;
+  }
+
+  .enter[data-reveal='pending'] {
+    opacity: 0;
+    animation: none;
+  }
+
+  .bob {
+    animation: bob 1.5s ease-in-out infinite;
+  }
+
+  .blink {
+    animation: blink 0.8s ease-in-out infinite alternate;
+  }
+
+  .sweep {
+    animation: sweep 3s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .enter,
+    .bob,
+    .blink,
+    .sweep {
+      animation: none;
+    }
+  }
+}

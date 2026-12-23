@@ -1,9 +1,6 @@
-"use client"
-
 // Static generation - this page doesn't change often
 export const dynamic = 'force-static'
 
-import { motion } from "framer-motion"
 import { Mic, Headphones, Radio, BookOpen, Play } from "lucide-react"
 import { ScrollReveal } from "@/components/animations/scroll-reveal"
 import { DemoShowcase } from "./components/demo-showcase"
@@ -54,11 +51,7 @@ export default function VoicesPage() {
         </div>
         
         <div className="max-w-4xl mx-auto text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
+          <div className="enter">
             <div className="w-32 h-32 mx-auto mb-8 rounded-full bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] p-1">
               <div className="w-full h-full rounded-full bg-black flex items-center justify-center">
                 <Mic className="h-16 w-16 text-[#fecb3e]" />
@@ -75,16 +68,11 @@ export default function VoicesPage() {
               with authentic, engaging vocal performances.
             </p>
             
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="flex items-center justify-center space-x-2 text-gray-400 mb-8"
-            >
+            <div className="enter [animation-delay:0.3s] flex items-center justify-center space-x-2 text-gray-400 mb-8">
               <Play className="h-5 w-5 text-[#fecb3e]" />
               <span>Listen to samples below</span>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -142,16 +130,14 @@ export default function VoicesPage() {
                 </p>
                 <div className="space-y-3">
                   {equipment.map((item, index) => (
-                    <motion.div
+                    <div
                       key={item}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.5, delay: index * 0.1 }}
-                      className="flex items-center space-x-3"
+                      className="enter [--enter-from:translateX(-20px)] [animation-duration:0.5s] flex items-center space-x-3"
+                      style={{ animationDelay: `${index * 0.1}s` }}
                     >
                       <div className="w-2 h-2 bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] rounded-full" />
                       <span className="text-gray-300">{item}</span>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               </div>

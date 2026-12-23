@@ -1,6 +1,3 @@
-"use client"
-
-import { motion } from "framer-motion"
 import { cn } from "../../lib/utils"
 
 interface GradientAnimationProps {
@@ -10,30 +7,16 @@ interface GradientAnimationProps {
 
 export function GradientAnimation({ children, className }: GradientAnimationProps) {
   return (
-    <motion.div
+    <div
       className={cn(
-        "relative overflow-hidden",
+        "enter [--enter-from:none] [animation-duration:1s] relative overflow-hidden",
         className
       )}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 1 }}
     >
-      <motion.div
-        className="absolute inset-0 bg-gradient-to-r from-[#fecb3e] via-[#ffb43f] to-[#fecb3e] opacity-20"
-        animate={{
-          x: ["-100%", "100%"],
-        }}
-        transition={{
-          duration: 3,
-          repeat: Infinity,
-          repeatType: "loop",
-          ease: "linear"
-        }}
-      />
+      <div className="sweep absolute inset-0 bg-gradient-to-r from-[#fecb3e] via-[#ffb43f] to-[#fecb3e] opacity-20" />
       <div className="relative z-10">
         {children}
       </div>
-    </motion.div>
+    </div>
   )
 }

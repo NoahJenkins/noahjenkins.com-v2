@@ -1,52 +1,48 @@
 "use client"
 
-import { motion, useInView } from "framer-motion"
-import { useRef } from "react"
+import { useEffect, useRef } from "react"
 import { cn } from "../../lib/utils"
 
 interface ScrollRevealProps {
   children: React.ReactNode
   className?: string
   delay?: number
-  direction?: "up" | "down" | "left" | "right"
 }
 
-export function ScrollReveal({ 
-  children, 
-  className, 
-  delay = 0, 
-  direction = "up" 
-}: ScrollRevealProps) {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-100px" })
+// The server-rendered markup is visible, so nothing waits for JavaScript. Once
+// mounted, only elements still below the viewport are hidden until they scroll
+// in; clearing data-reveal restarts the `enter` animation (see global.css).
+export function ScrollReveal({ children, className, delay = 0 }: ScrollRevealProps) {
+  const ref = useRef<HTMLDivElement>(null)
 
-  const directionOffset = {
-    up: { y: 50 },
-    down: { y: -50 },
-    left: { x: 50 },
-    right: { x: -50 }
-  }
+  useEffect(() => {
+    const el = ref.current
+    if (!el || el.getBoundingClientRect().top < window.innerHeight) return
+
+    el.dataset.reveal = "pending"
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        delete el.dataset.reveal
+        observer.disconnect()
+      },
+      { rootMargin: "-100px" }
+    )
+    observer.observe(el)
+
+    return () => {
+      delete el.dataset.reveal
+      observer.disconnect()
+    }
+  }, [])
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      className={cn(className)}
-      initial={{ 
-        opacity: 0, 
-        ...directionOffset[direction]
-      }}
-      animate={isInView ? { 
-        opacity: 1, 
-        x: 0, 
-        y: 0 
-      } : {}}
-      transition={{ 
-        duration: 0.6, 
-        delay,
-        ease: "easeOut"
-      }}
+      className={cn("enter [--enter-from:translateY(50px)] [animation-duration:0.6s]", className)}
+      style={{ animationDelay: `${delay}s` }}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }

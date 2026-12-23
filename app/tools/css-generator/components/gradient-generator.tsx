@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useCallback, useEffect } from "react"
-import { motion } from "framer-motion"
 import { Plus, Minus, Copy, Download, RotateCcw, Palette } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { GradientPreview } from "./gradient-preview"
@@ -231,11 +230,9 @@ export function GradientGenerator() {
             
             <div className="space-y-3">
               {gradient.colors.map((color, index) => (
-                <motion.div
+                <div
                   key={color.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className={`flex items-center space-x-3 p-3 rounded-lg border transition-all ${
+                  className={`enter [--enter-from:translateX(-20px)] [animation-duration:0.3s] flex items-center space-x-3 p-3 rounded-lg border transition-all ${
                     activeColorId === color.id
                       ? 'border-[#fecb3e] bg-[#fecb3e]/5'
                       : 'border-gray-700 hover:border-gray-600'
@@ -283,7 +280,7 @@ export function GradientGenerator() {
                       </Button>
                     )}
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
@@ -295,13 +292,11 @@ export function GradientGenerator() {
             </label>
             <div className="grid grid-cols-2 gap-2">
               {PRESET_GRADIENTS.map((preset, index) => (
-                <motion.button
+                <button
                   key={index}
                   onClick={() => loadPreset(preset)}
-                  className="h-12 rounded-lg border border-gray-700 hover:border-[#fecb3e]/50 transition-all"
+                  className="h-12 rounded-lg border border-gray-700 hover:border-[#fecb3e]/50 hover:scale-105 active:scale-95 transition-all"
                   style={{ background: generateCSS(preset) }}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
                 />
               ))}
             </div>
