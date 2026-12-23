@@ -119,11 +119,13 @@ Steps:
 5. Setup pnpm cache
 6. Install dependencies from the pnpm store with a frozen lockfile
 7. Build app: `pnpm build`
-8. Verify output directory `.next` exists; fail job if missing
+8. Verify that `.vercel/output/config.json` exists; fail job if missing
 
 ### 4) Vercel Deployment Stage
 
 The GitHub Actions workflow validates the application. Vercel's Git integration creates preview deployments for pull requests and production deployments for `main` outside that workflow. This includes Dependabot pull requests that only change GitHub Actions files.
+
+`vercel.json` turns the framework preset off, skips the dependency install and runs `scripts/build.ts`. That script writes the [Build Output API](https://vercel.com/docs/build-output-api/v3) format: static files, routes and one function (`/about`). These settings override the dashboard.
 
 Use Node.js `24.x` across `package.json` (`engines.node`), `.nvmrc`, `.node-version`, all five CI jobs, and the Vercel project setting. Vercel uses the `package.json` engine setting ahead of the project setting. Changing the dashboard setting alone does not override an unsupported version in the manifest. [Vercel Node.js version documentation](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
 
@@ -168,6 +170,7 @@ This check is currently informational only and is not yet part of the protected-
   - Run weekly.
   - Put all eligible patch and minor updates in one catch-all routine group.
   - Leave major updates outside that group so they can be evaluated as standalone pull requests.
+  - Ignore TypeScript major updates: version 7 installs 22 packages, version 6 installs one ([ADR 0012](../adr/0012-build-the-site-without-npm-packages.md)).
 - **GitHub Actions version updates**
   - Run weekly.
   - Put all eligible patch and minor updates in one catch-all routine group.
@@ -228,11 +231,11 @@ Vercel preview and production deployments are handled by the Git integration out
   - Reproduce locally with `pnpm test:ui`
   - The job selects `mcr.microsoft.com/playwright:v<locked version>-noble` from `pnpm-lock.yaml` and fails if that manifest is not published. It does not run `playwright install-deps`.
 
-### Build verification failure (`.next` not found)
+### Build verification failure (`.vercel/output/config.json` not found)
 - Symptom: `Build Check` fails at output verification.
 - Action:
   - Review `pnpm build` logs for prior failure
-  - Confirm Next.js build output directory is expected to be `.next`
+  - `scripts/build.ts` writes the file last, so a missing file means that the build stopped early
 
 ## Maintenance
 

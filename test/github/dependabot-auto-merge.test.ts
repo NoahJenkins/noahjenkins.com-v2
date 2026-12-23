@@ -4,13 +4,13 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import * as yaml from 'js-yaml'
+import { parseYaml } from './yaml.ts'
 
 const workflowPath = path.join(import.meta.dirname, '../../.github/workflows/dependabot-auto-merge.yml')
 const dependabotPath = path.join(import.meta.dirname, '../../.github/dependabot.yml')
 
 function load(file: string) {
-  return yaml.load(fs.readFileSync(file, 'utf8'))
+  return parseYaml(fs.readFileSync(file, 'utf8'))
 }
 
 function writeFakeGh(directory: string) {
@@ -86,7 +86,7 @@ describe('Dependabot auto-merge workflow', () => {
     const result = spawnSync('bash', ['-euo', 'pipefail', '-c', step.run], {
       encoding: 'utf8',
       env: {
-        PATH: `${bin}:${process.env.PATH}`,
+        PATH: `${bin}:${process.env['PATH']}`,
         GH_LOG: log,
         PR_URL: 'https://github.com/example/repo/pull/1',
         ...env,
@@ -104,7 +104,7 @@ describe('Dependabot auto-merge workflow', () => {
     ['version-update:semver-major', 'github-actions', ''],
     ['version-update:semver-major', 'npm_and_yarn', 'npm-security'],
     ['version-update:semver-major', 'npm_and_yarn', 'github-actions-security'],
-  ]) {
+  ] as const) {
     test(`enables auto-merge for ${updateType} ${ecosystem} ${group}`, () => {
       const { result, calls } = runDecision({ UPDATE_TYPE: updateType, ECOSYSTEM: ecosystem, DEPENDENCY_GROUP: group })
       assert.equal(result.status, 0)

@@ -3,9 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './test/ui',
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  forbidOnly: !!process.env['CI'],
+  retries: process.env['CI'] ? 2 : 0,
+  workers: process.env['CI'] ? 1 : '50%',
   reporter: 'html',
   use: {
     baseURL: 'http://localhost:3000',
@@ -28,17 +28,17 @@ export default defineConfig({
     {
       name: 'Mobile Chrome',  
       use: { ...devices['Pixel 5'] },
-      testIgnore: ['**/terminal.spec.ts'], // Skip terminal tests on mobile
+      testIgnore: ['**/terminal*.spec.ts'], // Skip terminal tests on mobile
     },
     {
       name: 'Mobile Safari',
       use: { ...devices['iPhone 12'] },
-      testIgnore: ['**/terminal.spec.ts'], // Skip terminal tests on mobile
+      testIgnore: ['**/terminal*.spec.ts'], // Skip terminal tests on mobile
     },
   ],
 
   webServer: {
-    command: process.env.CI ? 'pnpm build && pnpm start' : 'pnpm dev',
+    command: 'pnpm build && pnpm start',
     url: 'http://localhost:3000',
     reuseExistingServer: false,
     timeout: 120 * 1000,

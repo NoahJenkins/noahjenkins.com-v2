@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { encodePathSegment, escapeXml, toSafeJsonLd } from '../../lib/security.ts'
+import { encodePathSegment, escapeXml, toSafeJsonLd } from '../../src/lib/security.ts'
 
 describe('security utilities', () => {
   it('encodes URL path segments safely', () => {

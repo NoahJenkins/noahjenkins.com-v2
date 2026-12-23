@@ -1,11 +1,9 @@
-# Added by OnboardCopilot: Node.js / Next.js
+# Added by OnboardCopilot: Node.js
 node_modules/
 .npm/
 dist/
 build/
-.next/
 out/
-.swc/
 .pnp
 .pnp.js
 .vercel
@@ -49,7 +47,6 @@ desktop.ini
 
 # Added by OnboardCopilot: TypeScript
 *.tsbuildinfo
-next-env.d.ts
 
 # Existing project-specific entries
 .roomodes

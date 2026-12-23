@@ -1,53 +1,26 @@
 {
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@10.17.1",
   "engines": {
     "node": "24.x"
   },
   "scripts": {
     "preinstall": "node -e \"if(!/pnpm/.test(process.env.npm_config_user_agent||'')){console.error('This repository uses pnpm only. Run: pnpm install');process.exit(1)}\"",
-    "dev": "next dev --webpack",
-    "dev:clean": "pkill -f 'next dev' || true && rm -f .next/dev/lock && pnpm dev",
-    "build": "next build --webpack",
-    "build:turbo": "next build",
-    "start": "next start",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --experimental-test-coverage \"test/{app,github,lib}/**/*.test.ts\"",
-    "test:watch": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --watch \"test/{app,github,lib}/**/*.test.ts\"",
+    "dev": "node --disable-warning=ExperimentalWarning scripts/serve.ts --dev",
+    "build": "node --disable-warning=ExperimentalWarning scripts/build.ts",
+    "start": "node scripts/serve.ts",
+    "typecheck": "tsc",
+    "test": "node --disable-warning=ExperimentalWarning --test --experimental-test-coverage \"test/{github,lib,site}/**/*.test.ts\"",
+    "test:watch": "node --disable-warning=ExperimentalWarning --test --watch \"test/{github,lib,site}/**/*.test.ts\"",
     "test:ui": "playwright test",
     "test:ui:headed": "playwright test --headed",
     "test:ui:debug": "playwright test --debug",
-    "test:all": "pnpm test && pnpm test:ui",
-    "test:all:ci": "pnpm test && pnpm test:ui",
-    "test:all:clean": "pkill -f 'next dev' || true && pnpm test && pnpm test:ui"
-  },
-  "dependencies": {
-    "@tailwindcss/postcss": "4.3.5",
-    "@types/node": "26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@types/sanitize-html": "^2.16.2",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.1.1",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "geist": "^1.10.0",
-    "lucide-react": "^1.94.0",
-    "next": "^16.5.3",
-    "next-themes": "^0.4.6",
-    "postcss": "^8.5.35",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1",
-    "sanitize-html": "^2.19.0",
-    "sugar-high": "^2.8.0",
-    "tailwind-merge": "^3.7.3",
-    "tailwindcss": "4.3.5",
-    "typescript": "7.1.2",
-    "wavesurfer.js": "^8.1.2"
+    "test:all": "pnpm test && pnpm test:ui"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "js-yaml": "5.6.0"
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3"
   }
 }

@@ -11,7 +11,7 @@ Skills are reusable capability modules that extend what Copilot coding agents ca
 | Skill | Directory | Description |
 | ----- | --------- | ----------- |
 | `sync-agents` | `.github/skills/sync-agents/` | Synchronize GitHub Copilot instructions, custom agents, and skills into detected AI coding agent configurations in this repository (Claude Code, Cursor, Windsurf, etc.). |
-| `format-blog-post` | `.github/skills/format-blog-post/` | Take raw pasted blog post text and format it as a correctly structured MDX file, then write it to `app/blog/posts/` so it is published on the next push. |
+| `format-blog-post` | `.github/skills/format-blog-post/` | Take raw pasted blog post text and format it as a correctly structured Markdown file, then write it to `content/blog/` so it is published on the next push. |
 
 ---
 
