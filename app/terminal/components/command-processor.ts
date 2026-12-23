@@ -177,7 +177,7 @@ export class CommandProcessor {
       '',
       '🌐 Noah Jenkins Portfolio v2 (Active)',
       '   Current portfolio website with GitHub integration & interactive terminal',
-      '   Tech: Next.js, TypeScript, Tailwind CSS, Vercel, Jest, Playwright',
+      '   Tech: Next.js, TypeScript, Tailwind CSS, Vercel, Playwright',
       '   Live: noahjenkins-com.vercel.app | Code: github.com/NoahJenkins/noahjenkins.com',
       '',
       '🎮 VGC Coach (Active)',

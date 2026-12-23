@@ -1,75 +1,69 @@
-import { getGitHubReadme, getGitHubStats, GitHubStats, GitHubRepo } from '../../lib/github-api'
+import assert from 'node:assert/strict'
+import { afterEach, beforeEach, describe, it, mock } from 'node:test'
+import { getGitHubReadme, getGitHubStats, type GitHubRepo } from '../../lib/github-api.ts'
 
-// Mock fetch globally
-global.fetch = jest.fn()
+/** Answers each fetch call with the next item. An Error rejects, as a network failure does. */
+function stubFetch(...replies: (Response | Error)[]) {
+  return mock.method(globalThis, 'fetch', async () => {
+    const reply = replies.shift()
+    if (!reply) throw new Error('Unexpected fetch call')
+    if (reply instanceof Error) throw reply
+    return reply
+  })
+}
 
-const mockFetch = fetch as jest.MockedFunction<typeof fetch>
+const failed = () => new Response(null, { status: 500 })
 
 describe('github-api', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
     // Suppress console.error for cleaner test output
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    mock.method(console, 'error', () => {})
   })
 
   afterEach(() => {
-    jest.restoreAllMocks()
+    mock.restoreAll()
   })
 
   describe('getGitHubReadme', () => {
     it('should fetch README successfully', async () => {
       const mockReadme = '# Test README\nThis is a test'
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        text: jest.fn().mockResolvedValue(mockReadme)
-      } as any)
+      const fetchMock = stubFetch(new Response(mockReadme))
 
       const result = await getGitHubReadme('testuser')
       
-      expect(mockFetch).toHaveBeenCalledWith(
-        'https://api.github.com/repos/testuser/testuser/readme',
-        expect.objectContaining({
-          headers: expect.objectContaining({
-            'Accept': 'application/vnd.github.v3.raw',
-            'User-Agent': 'NextJS-App'
-          })
-        })
-      )
-      expect(result).toBe(mockReadme)
+      const [url, init] = fetchMock.mock.calls[0].arguments as unknown as [string, RequestInit]
+      const headers = new Headers(init.headers)
+      assert.equal(url, 'https://api.github.com/repos/testuser/testuser/readme')
+      assert.equal(headers.get('Accept'), 'application/vnd.github.v3.raw')
+      assert.equal(headers.get('User-Agent'), 'NextJS-App')
+      assert.equal(result, mockReadme)
     })
 
     it('should return fallback content when fetch fails', async () => {
-      mockFetch.mockResolvedValueOnce({
-        ok: false
-      } as any)
+      stubFetch(failed())
 
       const result = await getGitHubReadme('testuser')
       
-      expect(result).toContain('Hi there! 👋')
-      expect(result).toContain("I'm Noah Jenkins")
+      assert.ok(result.includes('Hi there! 👋'))
+      assert.ok(result.includes("I'm Noah Jenkins"))
     })
 
     it('should handle network errors gracefully', async () => {
-      mockFetch.mockRejectedValueOnce(new Error('Network error'))
+      stubFetch(new Error('Network error'))
 
       const result = await getGitHubReadme('testuser')
       
-      expect(result).toContain('About Noah Jenkins')
-      expect(result).toContain('Thanks for visiting my portfolio!')
+      assert.ok(result.includes('About Noah Jenkins'))
+      assert.ok(result.includes('Thanks for visiting my portfolio!'))
     })
 
     it('should use default username when none provided', async () => {
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        text: jest.fn().mockResolvedValue('README content')
-      } as any)
+      const fetchMock = stubFetch(new Response('README content'))
 
       await getGitHubReadme()
       
-      expect(mockFetch).toHaveBeenCalledWith(
-        'https://api.github.com/repos/noahjenkins/noahjenkins/readme',
-        expect.any(Object)
-      )
+      const [url] = fetchMock.mock.calls[0].arguments as unknown as [string]
+      assert.equal(url, 'https://api.github.com/repos/noahjenkins/noahjenkins/readme')
     })
   })
 
@@ -102,19 +96,11 @@ describe('github-api', () => {
     ]
 
     it('should fetch and calculate stats correctly', async () => {
-      mockFetch
-        .mockResolvedValueOnce({
-          ok: true,
-          json: jest.fn().mockResolvedValue(mockUser)
-        } as any)
-        .mockResolvedValueOnce({
-          ok: true,
-          json: jest.fn().mockResolvedValue(mockRepos)
-        } as any)
+      stubFetch(Response.json(mockUser), Response.json(mockRepos))
 
       const result = await getGitHubStats('testuser')
 
-      expect(result).toEqual({
+      assert.deepEqual(result, {
         publicRepos: 25,
         followers: 100,
         following: 50,
@@ -128,36 +114,27 @@ describe('github-api', () => {
     })
 
     it('should return null (not invented numbers) on user fetch failure', async () => {
-      mockFetch.mockResolvedValueOnce({
-        ok: false
-      } as any)
+      stubFetch(failed())
 
       const result = await getGitHubStats('testuser')
 
-      expect(result).toBeNull()
+      assert.equal(result, null)
     })
 
     it('should handle repos fetch failure', async () => {
-      mockFetch
-        .mockResolvedValueOnce({
-          ok: true,
-          json: jest.fn().mockResolvedValue(mockUser)
-        } as any)
-        .mockResolvedValueOnce({
-          ok: false
-        } as any)
+      stubFetch(Response.json(mockUser), failed())
 
       const result = await getGitHubStats('testuser')
 
-      expect(result).toBeNull()
+      assert.equal(result, null)
     })
 
     it('should handle network errors', async () => {
-      mockFetch.mockRejectedValueOnce(new Error('Network error'))
+      stubFetch(new Error('Network error'))
 
       const result = await getGitHubStats('testuser')
 
-      expect(result).toBeNull()
+      assert.equal(result, null)
     })
   })
 })

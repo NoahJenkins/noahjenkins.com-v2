@@ -1,4 +1,6 @@
-import { ColorStop, GradientConfig } from '../../../../app/tools/css-generator/components/gradient-generator'
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import type { ColorStop, GradientConfig } from '../../../../app/tools/css-generator/components/gradient-generator.ts'
 
 // Extracted CSS generation logic for testing
 function generateCSS(config: GradientConfig): string {
@@ -73,7 +75,7 @@ describe('CSS Generator Functions', () => {
       }
 
       const result = generateCSS(config)
-      expect(result).toBe('linear-gradient(90deg, #ff0000 0%, #00ff00 100%)')
+      assert.equal(result, 'linear-gradient(90deg, #ff0000 0%, #00ff00 100%)')
     })
 
     it('should generate radial gradient CSS correctly', () => {
@@ -87,7 +89,7 @@ describe('CSS Generator Functions', () => {
       }
 
       const result = generateCSS(config)
-      expect(result).toBe('radial-gradient(circle, #ff0000 0%, #00ff00 100%)')
+      assert.equal(result, 'radial-gradient(circle, #ff0000 0%, #00ff00 100%)')
     })
 
     it('should generate conic gradient CSS correctly', () => {
@@ -101,7 +103,7 @@ describe('CSS Generator Functions', () => {
       }
 
       const result = generateCSS(config)
-      expect(result).toBe('conic-gradient(from 45deg, #ff0000 0%, #00ff00 100%)')
+      assert.equal(result, 'conic-gradient(from 45deg, #ff0000 0%, #00ff00 100%)')
     })
 
     it('should sort color stops by position', () => {
@@ -116,7 +118,7 @@ describe('CSS Generator Functions', () => {
       }
 
       const result = generateCSS(config)
-      expect(result).toBe('linear-gradient(90deg, #00ff00 0%, #ff0000 50%, #0000ff 100%)')
+      assert.equal(result, 'linear-gradient(90deg, #00ff00 0%, #ff0000 50%, #0000ff 100%)')
     })
 
     it('should handle multiple color stops', () => {
@@ -133,7 +135,7 @@ describe('CSS Generator Functions', () => {
       }
 
       const result = generateCSS(config)
-      expect(result).toBe('linear-gradient(135deg, #ff0000 0%, #ffff00 25%, #00ff00 50%, #00ffff 75%, #0000ff 100%)')
+      assert.equal(result, 'linear-gradient(135deg, #ff0000 0%, #ffff00 25%, #00ff00 50%, #00ffff 75%, #0000ff 100%)')
     })
 
     it('should handle default case', () => {
@@ -147,7 +149,7 @@ describe('CSS Generator Functions', () => {
       }
 
       const result = generateCSS(config)
-      expect(result).toBe('linear-gradient(90deg, #ff0000 0%, #00ff00 100%)')
+      assert.equal(result, 'linear-gradient(90deg, #ff0000 0%, #00ff00 100%)')
     })
   })
 
@@ -157,67 +159,67 @@ describe('CSS Generator Functions', () => {
     it('should generate CSS code correctly', () => {
       const result = generateCode('css', mockGradient)
       
-      expect(result).toContain('.gradient-element {')
-      expect(result).toContain(`background: ${mockGradient};`)
-      expect(result).toContain('/* Fallback for older browsers */')
-      expect(result).toContain('background: #fecb3e;')
-      expect(result).toContain('}')
+      assert.ok(result.includes('.gradient-element {'))
+      assert.ok(result.includes(`background: ${mockGradient};`))
+      assert.ok(result.includes('/* Fallback for older browsers */'))
+      assert.ok(result.includes('background: #fecb3e;'))
+      assert.ok(result.includes('}'))
     })
 
     it('should generate SCSS code correctly', () => {
       const result = generateCode('scss', mockGradient)
       
-      expect(result).toContain(`$gradient: ${mockGradient};`)
-      expect(result).toContain('.gradient-element {')
-      expect(result).toContain('background: $gradient;')
-      expect(result).toContain('// Fallback for older browsers')
-      expect(result).toContain('background: #fecb3e;')
+      assert.ok(result.includes(`$gradient: ${mockGradient};`))
+      assert.ok(result.includes('.gradient-element {'))
+      assert.ok(result.includes('background: $gradient;'))
+      assert.ok(result.includes('// Fallback for older browsers'))
+      assert.ok(result.includes('background: #fecb3e;'))
     })
 
     it('should generate Tailwind config correctly', () => {
       const result = generateCode('tailwind', mockGradient)
       
-      expect(result).toContain('// tailwind.config.js')
-      expect(result).toContain('module.exports = {')
-      expect(result).toContain(`'custom-gradient': '${mockGradient}',`)
-      expect(result).toContain('// Usage in HTML')
-      expect(result).toContain('<div class="bg-custom-gradient">')
+      assert.ok(result.includes('// tailwind.config.js'))
+      assert.ok(result.includes('module.exports = {'))
+      assert.ok(result.includes(`'custom-gradient': '${mockGradient}',`))
+      assert.ok(result.includes('// Usage in HTML'))
+      assert.ok(result.includes('<div class="bg-custom-gradient">'))
     })
 
     it('should handle default case', () => {
       const result = generateCode('unknown' as any, mockGradient)
-      expect(result).toBe('')
+      assert.equal(result, '')
     })
 
     it('should handle different gradient types in code output', () => {
       const radialGradient = 'radial-gradient(circle, #ff0000 0%, #00ff00 100%)'
       const result = generateCode('css', radialGradient)
       
-      expect(result).toContain(`background: ${radialGradient};`)
+      assert.ok(result.includes(`background: ${radialGradient};`))
     })
 
     it('should maintain proper indentation in CSS output', () => {
       const result = generateCode('css', mockGradient)
       const lines = result.split('\n')
       
-      expect(lines[0]).toBe('.gradient-element {')
-      expect(lines[1]).toBe(`  background: ${mockGradient};`)
-      expect(lines[2]).toBe('  /* Fallback for older browsers */')
-      expect(lines[3]).toBe('  background: #fecb3e;')
-      expect(lines[4]).toBe('}')
+      assert.equal(lines[0], '.gradient-element {')
+      assert.equal(lines[1], `  background: ${mockGradient};`)
+      assert.equal(lines[2], '  /* Fallback for older browsers */')
+      assert.equal(lines[3], '  background: #fecb3e;')
+      assert.equal(lines[4], '}')
     })
 
     it('should maintain proper indentation in SCSS output', () => {
       const result = generateCode('scss', mockGradient)
       const lines = result.split('\n')
       
-      expect(lines[0]).toBe(`$gradient: ${mockGradient};`)
-      expect(lines[1]).toBe('')
-      expect(lines[2]).toBe('.gradient-element {')
-      expect(lines[3]).toBe('  background: $gradient;')
-      expect(lines[4]).toBe('  // Fallback for older browsers')
-      expect(lines[5]).toBe('  background: #fecb3e;')
-      expect(lines[6]).toBe('}')
+      assert.equal(lines[0], `$gradient: ${mockGradient};`)
+      assert.equal(lines[1], '')
+      assert.equal(lines[2], '.gradient-element {')
+      assert.equal(lines[3], '  background: $gradient;')
+      assert.equal(lines[4], '  // Fallback for older browsers')
+      assert.equal(lines[5], '  background: #fecb3e;')
+      assert.equal(lines[6], '}')
     })
   })
 
@@ -233,7 +235,7 @@ describe('CSS Generator Functions', () => {
         ? Math.min(100, Math.max(...existingColors.map(c => c.position)) + 20)
         : 50
       
-      expect(newPosition).toBe(70) // 50 + 20
+      assert.equal(newPosition, 70) // 50 + 20
     })
 
     it('should not exceed 100% position', () => {
@@ -243,7 +245,7 @@ describe('CSS Generator Functions', () => {
       ]
       
       const newPosition = Math.min(100, Math.max(...existingColors.map(c => c.position)) + 20)
-      expect(newPosition).toBe(100) // min(100, 90 + 20) = 100
+      assert.equal(newPosition, 100) // min(100, 90 + 20) = 100
     })
 
     it('should handle empty colors array', () => {
@@ -252,7 +254,7 @@ describe('CSS Generator Functions', () => {
         ? Math.min(100, Math.max(...existingColors.map(c => c.position)) + 20)
         : 50
       
-      expect(newPosition).toBe(50)
+      assert.equal(newPosition, 50)
     })
   })
 
@@ -268,7 +270,7 @@ describe('CSS Generator Functions', () => {
       }
 
       const result = generateCSS(config)
-      expect(result).toBe('linear-gradient(360deg, #ff0000 0%, #00ff00 100%)')
+      assert.equal(result, 'linear-gradient(360deg, #ff0000 0%, #00ff00 100%)')
     })
 
     it('should handle negative angles', () => {
@@ -282,7 +284,7 @@ describe('CSS Generator Functions', () => {
       }
 
       const result = generateCSS(config)
-      expect(result).toBe('linear-gradient(-45deg, #ff0000 0%, #00ff00 100%)')
+      assert.equal(result, 'linear-gradient(-45deg, #ff0000 0%, #00ff00 100%)')
     })
 
     it('should handle single color stop', () => {
@@ -295,7 +297,7 @@ describe('CSS Generator Functions', () => {
       }
 
       const result = generateCSS(config)
-      expect(result).toBe('linear-gradient(90deg, #ff0000 0%)')
+      assert.equal(result, 'linear-gradient(90deg, #ff0000 0%)')
     })
 
     it('should handle same position color stops', () => {
@@ -309,7 +311,7 @@ describe('CSS Generator Functions', () => {
       }
 
       const result = generateCSS(config)
-      expect(result).toBe('linear-gradient(90deg, #ff0000 50%, #00ff00 50%)')
+      assert.equal(result, 'linear-gradient(90deg, #ff0000 50%, #00ff00 50%)')
     })
   })
 })

@@ -63,7 +63,7 @@ pnpm test
 pnpm test:watch
 
 # Run specific test file
-pnpm test __tests__/lib/utils.test.ts
+node --test test/lib/utils.test.ts
 ```
 
 ## Test Coverage
@@ -79,7 +79,7 @@ All critical business logic functions are tested, including:
 
 ## Configuration
 
-- **Jest Config**: `jest.config.js` with Next.js integration
-- **Setup File**: `jest.setup.js` with DOM testing utilities and global mocks
-- **TypeScript Support**: Full TypeScript support with proper type checking
-- **Module Aliasing**: Path aliases configured for clean imports
+- **Runner**: Node's built-in test runner (`node:test`) with `node:assert/strict`. There is no configuration file.
+- **TypeScript Support**: Node strips the types and runs the files. It does not check types.
+- **Imports**: Use relative paths with the `.ts` extension. The `@/` alias and `.tsx` files do not work here.
+- **Components**: Test rendered components with Playwright in `test/ui/`.

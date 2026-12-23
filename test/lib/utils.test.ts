@@ -1,35 +1,36 @@
-import { cn } from '../../lib/utils'
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { cn } from '../../lib/utils.ts'
 
 describe('utils', () => {
   describe('cn', () => {
     it('should merge class names correctly', () => {
-      expect(cn('text-red-500', 'text-blue-500')).toBe('text-blue-500')
+      assert.equal(cn('text-red-500', 'text-blue-500'), 'text-blue-500')
     })
 
     it('should handle conditional classes', () => {
-      expect(cn('base-class', true && 'conditional-class', false && 'hidden-class'))
-        .toBe('base-class conditional-class')
+      assert.equal(cn('base-class', true && 'conditional-class', false && 'hidden-class'), 'base-class conditional-class')
     })
 
     it('should handle empty inputs', () => {
-      expect(cn()).toBe('')
-      expect(cn('', null, undefined)).toBe('')
+      assert.equal(cn(), '')
+      assert.equal(cn('', null, undefined), '')
     })
 
     it('should handle array inputs', () => {
-      expect(cn(['class1', 'class2'])).toBe('class1 class2')
+      assert.equal(cn(['class1', 'class2']), 'class1 class2')
     })
 
     it('should merge Tailwind conflicting classes correctly', () => {
-      expect(cn('px-2', 'px-4')).toBe('px-4')
+      assert.equal(cn('px-2', 'px-4'), 'px-4')
     })
 
     it('should handle object syntax', () => {
-      expect(cn({
+      assert.equal(cn({
         'active': true,
         'disabled': false,
         'text-lg': true
-      })).toBe('active text-lg')
+      }), 'active text-lg')
     })
   })
 })

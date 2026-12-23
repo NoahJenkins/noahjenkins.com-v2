@@ -1,13 +1,13 @@
-export {}
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+import { spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import * as yaml from 'js-yaml'
 
-const fs = require('node:fs')
-const os = require('node:os')
-const path = require('node:path')
-const { spawnSync } = require('node:child_process')
-const yaml = require('js-yaml')
-
-const workflowPath = path.join(__dirname, '../../.github/workflows/dependabot-auto-merge.yml')
-const dependabotPath = path.join(__dirname, '../../.github/dependabot.yml')
+const workflowPath = path.join(import.meta.dirname, '../../.github/workflows/dependabot-auto-merge.yml')
+const dependabotPath = path.join(import.meta.dirname, '../../.github/dependabot.yml')
 
 function load(file: string) {
   return yaml.load(fs.readFileSync(file, 'utf8'))
@@ -49,26 +49,26 @@ describe('Dependabot auto-merge workflow', () => {
   const step = workflow.jobs.automerge.steps.find((item: any) => item.name === 'Enable auto-merge for patch, minor, Actions, and security updates')
 
   test('enables squash auto-merge only for Dependabot, without checking out or approving', () => {
-    expect(workflow.on).toEqual({
+    assert.deepEqual(workflow.on, {
       pull_request: {
         branches: ['main'],
         types: ['opened', 'reopened', 'synchronize', 'ready_for_review'],
       },
     })
-    expect(workflow.permissions).toEqual({ contents: 'write', 'pull-requests': 'write' })
-    expect(workflow.concurrency.group).toBe('dependabot-auto-merge-${{ github.event.pull_request.number }}')
-    expect(workflow.concurrency['cancel-in-progress']).toBe(true)
+    assert.deepEqual(workflow.permissions, { contents: 'write', 'pull-requests': 'write' })
+    assert.equal(workflow.concurrency.group, 'dependabot-auto-merge-${{ github.event.pull_request.number }}')
+    assert.equal(workflow.concurrency['cancel-in-progress'], true)
     const job = workflow.jobs.automerge
-    expect(job.name).toBe('Dependabot auto-merge')
-    expect(job.if).toContain("github.event.pull_request.user.login == 'dependabot[bot]'")
-    expect(job.if).toContain('github.event.pull_request.draft == false')
-    expect(job['runs-on']).toBe('ubuntu-latest')
-    expect(job['timeout-minutes']).toBe(5)
-    expect(JSON.stringify(workflow)).not.toMatch(/actions\/checkout@|gh pr review|pull_request_target/)
+    assert.equal(job.name, 'Dependabot auto-merge')
+    assert.ok(job.if.includes("github.event.pull_request.user.login == 'dependabot[bot]'"))
+    assert.ok(job.if.includes('github.event.pull_request.draft == false'))
+    assert.equal(job['runs-on'], 'ubuntu-latest')
+    assert.equal(job['timeout-minutes'], 5)
+    assert.doesNotMatch(JSON.stringify(workflow), /actions\/checkout@|gh pr review|pull_request_target/)
     // Action versions are deliberately not asserted: Dependabot bumps them.
     const metadata = job.steps.find((item: any) => item.id === 'meta')
-    expect(metadata.uses).toMatch(/^dependabot\/fetch-metadata@[0-9a-f]{40}$/)
-    expect(metadata.with?.['alert-lookup']).toBeUndefined()
+    assert.match(metadata.uses, /^dependabot\/fetch-metadata@[0-9a-f]{40}$/)
+    assert.equal(metadata.with?.['alert-lookup'], undefined)
   })
 
   test('keeps the security-group names used by dependabot.yml', () => {
@@ -76,8 +76,8 @@ describe('Dependabot auto-merge workflow', () => {
     const groups = config.updates.flatMap((update: any) => Object.entries(update.groups || {}))
       .filter(([, group]: any) => group['applies-to'] === 'security-updates')
       .map(([name]: [string, unknown]) => name)
-    expect(groups).toEqual(['npm-security', 'github-actions-security'])
-    for (const name of groups) expect(step.run).toContain(name)
+    assert.deepEqual(groups, ['npm-security', 'github-actions-security'])
+    for (const name of groups) assert.ok(step.run.includes(name))
   })
 
   function runDecision(env: Record<string, string>) {
@@ -97,19 +97,21 @@ describe('Dependabot auto-merge workflow', () => {
     return { result, calls }
   }
 
-  test.each([
+  for (const [updateType, ecosystem, group] of [
     ['version-update:semver-patch', 'npm_and_yarn', 'npm-routine'],
     ['version-update:semver-minor', 'npm_and_yarn', 'npm-routine'],
     ['version-update:semver-major', 'github_actions', 'github-actions-routine'],
     ['version-update:semver-major', 'github-actions', ''],
     ['version-update:semver-major', 'npm_and_yarn', 'npm-security'],
     ['version-update:semver-major', 'npm_and_yarn', 'github-actions-security'],
-  ])('enables auto-merge for %s %s %s', (updateType, ecosystem, group) => {
-    const { result, calls } = runDecision({ UPDATE_TYPE: updateType, ECOSYSTEM: ecosystem, DEPENDENCY_GROUP: group })
-    expect(result.status).toBe(0)
-    expect(calls).toContain('pr merge --auto --squash')
-    expect(calls).not.toContain('needs-review')
-  })
+  ]) {
+    test(`enables auto-merge for ${updateType} ${ecosystem} ${group}`, () => {
+      const { result, calls } = runDecision({ UPDATE_TYPE: updateType, ECOSYSTEM: ecosystem, DEPENDENCY_GROUP: group })
+      assert.equal(result.status, 0)
+      assert.ok(calls.includes('pr merge --auto --squash'))
+      assert.ok(!calls.includes('needs-review'))
+    })
+  }
 
   test('enables auto-merge for an open GHSA even when the bump is major', () => {
     const { result, calls } = runDecision({
@@ -118,8 +120,8 @@ describe('Dependabot auto-merge workflow', () => {
       GHSA_ID: 'GHSA-xxxx-yyyy-zzzz',
       ALERT_STATE: 'OPEN',
     })
-    expect(result.status).toBe(0)
-    expect(calls).toContain('pr merge --auto --squash')
+    assert.equal(result.status, 0)
+    assert.ok(calls.includes('pr merge --auto --squash'))
   })
 
   test('leaves a dismissed advisory major for review', () => {
@@ -129,10 +131,10 @@ describe('Dependabot auto-merge workflow', () => {
       GHSA_ID: 'GHSA-xxxx-yyyy-zzzz',
       ALERT_STATE: 'DISMISSED',
     })
-    expect(result.status).toBe(0)
-    expect(calls).toContain('pr edit')
-    expect(calls).toContain('needs-review')
-    expect(calls).not.toContain('pr merge')
+    assert.equal(result.status, 0)
+    assert.ok(calls.includes('pr edit'))
+    assert.ok(calls.includes('needs-review'))
+    assert.ok(!calls.includes('pr merge'))
   })
 
   test('leaves an npm major for review and still succeeds if the label cannot be added', () => {
@@ -141,9 +143,9 @@ describe('Dependabot auto-merge workflow', () => {
       ECOSYSTEM: 'npm_and_yarn',
       GH_LABEL_FAIL: '1',
     })
-    expect(result.status).toBe(0)
-    expect(result.stdout).toContain('::warning::Could not add needs-review label')
-    expect(calls).not.toContain('pr merge')
+    assert.equal(result.status, 0)
+    assert.ok(result.stdout.includes('::warning::Could not add needs-review label'))
+    assert.ok(!calls.includes('pr merge'))
   })
 
   test('accepts an already enabled squash auto-merge', () => {
@@ -153,8 +155,8 @@ describe('Dependabot auto-merge workflow', () => {
       GH_MERGE_FAIL: '1',
       GH_MERGE_METHOD: 'SQUASH',
     })
-    expect(result.status).toBe(0)
-    expect(result.stdout).toContain('Squash auto-merge is already enabled.')
+    assert.equal(result.status, 0)
+    assert.ok(result.stdout.includes('Squash auto-merge is already enabled.'))
   })
 
   test('fails when auto-merge cannot be enabled', () => {
@@ -164,7 +166,7 @@ describe('Dependabot auto-merge workflow', () => {
       GH_MERGE_FAIL: '1',
       GH_MERGE_METHOD: '',
     })
-    expect(result.status).toBe(1)
-    expect(result.stdout).toContain('::error::Unable to enable squash auto-merge.')
+    assert.equal(result.status, 1)
+    assert.ok(result.stdout.includes('::error::Unable to enable squash auto-merge.'))
   })
 })

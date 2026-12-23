@@ -48,7 +48,7 @@ A modern, full-stack portfolio website and blog built with Next.js 15, Tailwind 
 │   │   ├── page.tsx              # Terminal page layout
 │   │   └── components/
 │   │       ├── terminal.tsx      # Main terminal component
-│   │       ├── command-processor.tsx # Command processing logic
+│   │       ├── command-processor.ts  # Command processing logic
 │   │       └── terminal-output.tsx   # Terminal output rendering
 │   ├── tools/                    # Developer tools collection
 │   │   └── css-generator/        # CSS gradient generator tool
@@ -96,16 +96,13 @@ A modern, full-stack portfolio website and blog built with Next.js 15, Tailwind 
 │       └── audio/                # Voice acting demo files
 ├── .github/                      # GitHub Actions CI/CD
 │   ├── workflows/
-│   │   ├── ci.yml                # Main CI pipeline (Jest + Playwright)
-│   │   └── jest.yml              # Jest-only workflow
+│   │   ├── ci.yml                # Main CI pipeline (unit tests + Playwright)
 │   └── dependabot.yml            # Automated dependency updates
 ├── scripts/                      # Utility scripts
 ├── package.json                  # Dependencies and scripts
 ├── tsconfig.json                 # TypeScript configuration
 ├── postcss.config.js             # PostCSS configuration
-├── jest.config.js                # Jest testing configuration
 ├── playwright.config.ts          # Playwright E2E testing configuration
-├── jest.setup.js                 # Jest test setup and mocks
 └── README.md                     # This file
 ```
 
@@ -359,9 +356,9 @@ Use the format-blog-post skill. Here is my blog post: [paste text]
 
 ## Testing
 
-This project includes comprehensive test coverage using both Jest and Playwright to ensure code quality and UI functionality.
+This project includes comprehensive test coverage using Node's built-in test runner and Playwright to ensure code quality and UI functionality.
 
-### Jest Tests (Unit & Integration)
+### Unit Tests (Node test runner)
 
 **What they test:**
 - Utility functions (date formatting, blog utilities)
@@ -371,7 +368,7 @@ This project includes comprehensive test coverage using both Jest and Playwright
 
 **Location:** [`test/`](test/) directory with structure mirroring [`app/`](app/)
 
-**Run Jest tests:**
+**Run unit tests:**
 ```bash
 # Run all tests
 pnpm test
@@ -426,22 +423,22 @@ Terminal tests are automatically excluded from mobile browsers since the termina
 
 ### Test Commands Summary
 
-All custom test commands are defined in [`package.json`](package.json:3-15). Configuration files: [`jest.config.js`](jest.config.js:1), [`playwright.config.ts`](playwright.config.ts:1).
+All custom test commands are defined in [`package.json`](package.json:3-15). Configuration file: [`playwright.config.ts`](playwright.config.ts:1).
 
 ```bash
-# Run all tests (Jest then Playwright)
+# Run all tests (unit then Playwright)
 pnpm test:all
 
-# Run all tests in CI (allows empty test suites)
+# Run all tests in CI
 pnpm test:all:ci
 
 # Run all tests after stopping any running dev server
 pnpm test:all:clean
 
-# Run Jest unit/integration tests
+# Run unit tests
 pnpm test
 
-# Run Jest tests in watch mode
+# Run unit tests in watch mode
 pnpm test:watch
 
 # Run Playwright UI/E2E tests
@@ -455,7 +452,7 @@ pnpm test:ui:debug
 ```
 
 **Configuration notes:**
-- Jest configuration: [`jest.config.js`](jest.config.js:1)
+- Unit tests need no configuration file. Node runs the TypeScript directly, so local imports must include the `.ts` extension, and `.tsx` files cannot be imported. Test components with Playwright.
 - Playwright configuration: [`playwright.config.ts`](playwright.config.ts:1)
 - Test files are located in [`test/`](test/) and mirror the app structure.
 
@@ -486,7 +483,7 @@ This project implements a comprehensive continuous integration and deployment pi
 **Triggers:** Push and Pull Requests to `main` branch
 
 **Jobs:**
-1. **Jest Tests** (Node.js 18)
+1. **Jest Tests** (Node.js 24; the name is kept because branch protection requires it, but the job runs `node --test`)
    - Installs dependencies with pnpm and proper caching
    - Runs unit and integration tests
    - Tests utility functions, API integration, command processor, CSS generation
@@ -535,7 +532,7 @@ This project implements a comprehensive continuous integration and deployment pi
 **Package Groups:**
 - React ecosystem (react*, @types/react*)
 - Next.js framework (@next/*, next*)
-- Testing tools (jest*, @testing-library/*, @playwright/*)
+- Testing tools (@playwright/*)
 - Tailwind CSS (tailwind*, @tailwindcss/*)
 - TypeScript types (@types/*)
 - Vercel integrations (@vercel/*)
@@ -577,7 +574,7 @@ This project implements a comprehensive continuous integration and deployment pi
 ### Monitoring & Alerts
 
 - **Test Results:** Available in GitHub Actions tab with detailed logs
-- **Coverage Reports:** Printed in the Jest Tests job log (`jest --coverage`)
+- **Coverage Reports:** Printed in the Jest Tests job log (`node --test --experimental-test-coverage`)
 - **Build Status:** Visible in pull requests and commit history
 - **Deployment Status:** Real-time updates in Vercel dashboard
 - **Performance Metrics:** Vercel Analytics for user experience monitoring
