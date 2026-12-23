@@ -58,4 +58,63 @@ test.describe('Navigation', () => {
     await expect(emailLink).toBeVisible();
     await expect(emailLink).toHaveAttribute('href', 'mailto:noah@noahjenkins.com');
   });
+
+  test('marks the current page', async ({ page }) => {
+    await page.goto('/projects');
+    await expect(page.locator('nav [aria-current="page"]').first()).toHaveText('Projects');
+  });
+
+  test('sends unknown addresses to the 404 page', async ({ page }) => {
+    const response = await page.goto('/not-a-page');
+    expect(response!.status()).toBe(404);
+    await expect(page.getByRole('heading', { name: '404 - Page Not Found' })).toBeVisible();
+  });
+
+  test('no page reports an error in the console', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(`${page.url()}: ${error}`));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(`${page.url()}: ${message.text()}`);
+    });
+    // The README images come from other sites, which a test should not depend on.
+    await page.route(/^https:/, (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' }));
+    for (const path of ['/', '/about', '/blog', '/projects', '/voices', '/terminal', '/tools/css-generator', '/connections']) {
+      await page.goto(path);
+    }
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('Mobile menu', () => {
+  test.use({ viewport: { width: 375, height: 667 } });
+
+  test('opens, closes and navigates', async ({ page }) => {
+    await page.goto('/');
+    const button = page.getByRole('button', { name: 'Toggle menu' });
+    const menu = page.locator('#menu');
+    await expect(menu).toBeHidden();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    await button.click();
+    await expect(menu).toBeVisible();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await button.click();
+    await expect(menu).toBeHidden();
+
+    await button.click();
+    await menu.getByRole('link', { name: 'Blog' }).click();
+    await expect(page).toHaveURL('/blog');
+    await expect(page.locator('#menu')).toBeHidden();
+  });
+
+  test('works with the keyboard', async ({ page }) => {
+    await page.goto('/');
+    const button = page.getByRole('button', { name: 'Toggle menu' });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#menu')).toBeHidden();
+    await expect(button).toBeFocused();
+  });
 });

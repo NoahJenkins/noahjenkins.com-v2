@@ -4,8 +4,8 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import * as yaml from 'js-yaml'
-const workflow = yaml.load(fs.readFileSync(path.join(import.meta.dirname, '../../.github/workflows/ci.yml'), 'utf8'))
+import { parseYaml } from './yaml.ts'
+const workflow = parseYaml(fs.readFileSync(path.join(import.meta.dirname, '../../.github/workflows/ci.yml'), 'utf8'))
 const requiredChecks: string[] = JSON.parse(
   fs.readFileSync(path.join(import.meta.dirname, '../../scripts/branch-protection.json'), 'utf8')
 ).required_status_checks.contexts
@@ -14,7 +14,7 @@ describe('public repository CI runner policy', () => {
   function jobsNamed(name: string) {
     const files = ['ci.yml', 'dependency-review.yml']
     return files.flatMap((file) => {
-      const doc = yaml.load(fs.readFileSync(path.join(import.meta.dirname, '../../.github/workflows', file), 'utf8'))
+      const doc = parseYaml(fs.readFileSync(path.join(import.meta.dirname, '../../.github/workflows', file), 'utf8'))
       return Object.values(doc.jobs)
     }).filter((job: any) => job.name === name) as any[]
   }
@@ -53,7 +53,7 @@ describe('public repository CI runner policy', () => {
 
   for (const file of ['dependency-review.yml', 'dependabot-auto-merge.yml', 'dependency-audit-fix.yml']) {
     test(`${file} retains hosted execution for every job`, () => {
-      const hosted = yaml.load(fs.readFileSync(path.join(import.meta.dirname, '../../.github/workflows', file), 'utf8'))
+      const hosted = parseYaml(fs.readFileSync(path.join(import.meta.dirname, '../../.github/workflows', file), 'utf8'))
       for (const job of Object.values(hosted.jobs) as any[]) {
         assert.equal(job['runs-on'], 'ubuntu-latest')
       }
@@ -94,7 +94,7 @@ describe('CI setup budget and browser-cache policy', () => {
   }
 
   test('playwright runs in the official image that matches the locked browser build', () => {
-    const lock = yaml.load(fs.readFileSync(path.join(import.meta.dirname, '../../pnpm-lock.yaml'), 'utf8'))
+    const lock = parseYaml(fs.readFileSync(path.join(import.meta.dirname, '../../pnpm-lock.yaml'), 'utf8'))
     const version = lock.importers['.'].devDependencies['@playwright/test'].version
     assert.match(version, /^\d+\.\d+\.\d+$/)
     const job = workflow.jobs['playwright-tests']
@@ -151,7 +151,7 @@ printf '%s' "\${CURL_HTTP_CODE:-200}"
       cwd,
       env: {
         ...process.env,
-        PATH: `${bin}:${process.env.PATH}`,
+        PATH: `${bin}:${process.env['PATH']}`,
         GITHUB_ENV: envFile,
         CURL_LOG: log,
         CURL_HTTP_CODE: httpCode,
@@ -180,7 +180,7 @@ printf '%s' "\${CURL_HTTP_CODE:-200}"
 
   test('the resolver selects the noble image for the locked version', () => {
     const lockPath = path.join(import.meta.dirname, '../../pnpm-lock.yaml')
-    const lock = yaml.load(fs.readFileSync(lockPath, 'utf8'))
+    const lock = parseYaml(fs.readFileSync(lockPath, 'utf8'))
     const version = lock.importers['.'].devDependencies['@playwright/test'].version
     const result = runResolve(fs.readFileSync(lockPath, 'utf8'), '200')
     assert.equal(result.status, 0)

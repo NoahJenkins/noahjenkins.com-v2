@@ -18,6 +18,12 @@ updates:
     labels:
       - "dependencies"
       - "automated"
+    ignore:
+      # Version 7 installs 21 more packages than version 6 for the same type
+      # check. See docs/adr/0012-build-the-site-without-npm-packages.md.
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
     # Version updates stay weekly; security groups remain advisory-triggered.
     groups:
       npm-routine:

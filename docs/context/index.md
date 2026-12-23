@@ -50,6 +50,10 @@ This index organizes exploratory and planning notes under `docs/context/` and li
 
 - [2026-11-02 Prune Dependency Overrides](./2026-11-02-prune-dependency-overrides.md)
 
+## 2026-12
+
+- [2026-12-23 Rebuild Without Next.js: Measurements](./2026-12-23-framework-free-rebuild.md)
+
 ## Linked ADRs
 
 - [ADR 0001: Adopt Structured Documentation Framework](../adr/0001-adopt-documentation-structure.md)
@@ -63,3 +67,4 @@ This index organizes exploratory and planning notes under `docs/context/` and li
 - [ADR 0009: Adopt Node.js 24](../adr/0009-adopt-nodejs-24.md)
 - [ADR 0010: Adopt a Dependabot Controller and Bounded Repair](../adr/0010-adopt-dependabot-controller-and-bounded-repair.md)
 - [ADR 0011: Use OpenCode Go for Dependabot Workers](../adr/0011-use-opencode-go-for-dependabot-workers.md)
+- [ADR 0012: Build the Site Without npm Packages](../adr/0012-build-the-site-without-npm-packages.md)

@@ -1,17 +1,17 @@
 ---
 name: format-blog-post
-description: "Take raw pasted blog post text and format it as a correctly structured MDX file, then write it to app/blog/posts/ in this repository so it is published on the next push."
+description: "Take raw pasted blog post text and format it as a correctly structured .mdx file (Markdown), then write it to content/blog/ in this repository so it is published on the next push."
 ---
 
 # Format Blog Post
 
-Take raw, unformatted blog post text pasted by the user and produce a properly structured `.mdx` file placed at `app/blog/posts/<slug>.mdx`, ready to be committed and published.
+Take raw, unformatted blog post text pasted by the user and produce a properly structured `.mdx` file placed at `content/blog/<slug>.mdx`, ready to be committed and published.
 
 <context>
 
 ## Repository conventions
 
-Posts live in `app/blog/posts/` as `.mdx` files.
+Posts live in `content/blog/` as `.mdx` files.
 
 **Required frontmatter fields:**
 
@@ -39,13 +39,15 @@ Posts live in `app/blog/posts/` as `.mdx` files.
   - "2025 Year in Review: Mountains and Valleys" (Published: 2025-12-31) → `2025-12-31-2025-year-in-review-mountains-and-valleys`
   - "Mid-Year Learning Update 2025" (Published: 2025-06-01) → `2025-06-01-mid-year-update-2025`
 
-**Markdown/MDX body conventions observed in existing posts:**
+**Markdown body conventions observed in existing posts:**
 
 - Section headings use `##` (h2). Use `###` only for subsections.
 - Emphasis: `**bold**` for key phrases.
 - Unordered lists: `- item` with a blank line before and after.
 - Blockquotes: `> text` for pull quotes.
-- No JSX/component imports unless the user's source text explicitly uses them.
+- Supported: headings, paragraphs, flat lists, block quotes, fenced code, bold, italic, inline code, links, and images.
+- The build stops on anything else: HTML, JSX, tables, nested lists, horizontal rules, strikethrough.
+- An image needs an entry with its size and WebP widths in `src/lib/images.ts`.
 - Preserve paragraph breaks from the source text exactly — do not collapse multi-paragraph sections into one.
 - Do not add prose that was not in the original text. Only reformat.
 
@@ -90,21 +92,25 @@ publishedAt: 2025-01-01
 4. **Format the body.**
    - Reformat the raw text using the Markdown conventions above.
    - Remove any title-only H1 line if it duplicates the frontmatter `title` (the site renders the title from frontmatter, not the body).
-   - Preserve the author's voice and wording exactly — only apply structural MDX formatting.
+   - Preserve the author's voice and wording exactly — only apply structural Markdown formatting.
    - Headings that are standalone lines in the source become `##` headings.
    - Bullet lists, numbered lists, and blockquotes should be preserved if already present; detect and convert any plain-text list patterns (lines starting with `-`, `*`, or a number followed by `.`) into proper Markdown lists.
 
 5. **Write the file.**
-   - Create the file at `app/blog/posts/<slug>.mdx` in the repository.
+   - Create the file at `content/blog/<slug>.mdx` in the repository.
    - Do not overwrite an existing file with the same slug without first confirming with the user.
 
-6. **Confirm completion.**
+6. **Make the images and check the post.**
+   - Run `node scripts/images.ts`. It draws the share image for a post without an `image`, and the WebP copies of new images. It needs `pnpm install` and `pnpm exec playwright install chromium` once.
+   - Run `pnpm build`. It stops with the reason if the post uses something unsupported.
+
+7. **Confirm completion.**
    - Report the created file path and the resolved frontmatter values.
-   - Remind the user: "Commit and push this file to publish the post."
+   - Remind the user: "Commit and push this file and the new images to publish the post."
 
 ## Output Format
 
-A single `.mdx` file written to `app/blog/posts/<slug>.mdx` with the structure:
+A single `.mdx` file written to `content/blog/<slug>.mdx` with the structure:
 
 ```
 ---
@@ -114,7 +120,7 @@ summary: "<Optional one-sentence summary>"
 tags: <optional, comma-separated>
 ---
 
-<Formatted MDX body>
+<Formatted Markdown body>
 ```
 
 All frontmatter values are on their own lines. No trailing spaces. A single blank line separates the closing `---` from the body.
@@ -124,7 +130,7 @@ All frontmatter values are on their own lines. No trailing spaces. A single blan
 - Never invent content. Only the frontmatter `summary` and `tags` may be lightly derived; everything else must come from the source text.
 - Never overwrite an existing file without explicit user confirmation.
 - If the source text contains no recognizable title, do not guess — ask the user before proceeding.
-- Do not add JSX imports or React components unless they were present in the source text.
+- Do not add HTML or components. If the source text has them, ask the user how to replace them.
 - Do not add a license, copyright, or attribution block unless requested.
 - If the post date is ambiguous (e.g. "last Tuesday"), default to today's date and note the assumption in your confirmation message.
 - Keep the slug under 60 characters and free of special characters other than hyphens.

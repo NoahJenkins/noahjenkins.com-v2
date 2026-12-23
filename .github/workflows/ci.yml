@@ -304,10 +304,10 @@ jobs:
         
       - name: Check build output
         run: |
-          if [ -d ".next" ]; then
-            echo "✅ Build successful - .next directory created"
-            ls -la .next/
+          if [ -f ".vercel/output/config.json" ]; then
+            echo "✅ Build successful - .vercel/output created"
+            ls -la .vercel/output/
           else
-            echo "❌ Build failed - .next directory not found"
+            echo "❌ Build failed - .vercel/output/config.json not found"
             exit 1
           fi

@@ -1,6 +1,6 @@
 # ADR 0002: Consolidate UI Components
 
-**Status:** accepted
+**Status:** superseded by [ADR 0012](./0012-build-the-site-without-npm-packages.md)
 **Date:** 2026-02-21
 
 ## Context

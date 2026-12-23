@@ -26,4 +26,4 @@ repos:
         name: eslint (staged files)
         entry: pnpm exec eslint --fix
         language: system
-        files: ^(app|components|lib|test)/.*\.(js|jsx|ts|tsx)$
+        files: ^(src|scripts|test)/.*\.(js|jsx|ts|tsx)$

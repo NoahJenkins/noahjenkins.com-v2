@@ -18,27 +18,17 @@
   },
   "repair": {
     "editable": [
-      "app/**",
-      "components/**",
-      "lib/**",
+      "src/**",
+      "scripts/**/*.ts",
       "test/**",
       "package.json",
-      "next.config.*",
-      "tailwind.config.*",
-      "postcss.config.*",
       "tsconfig*.json",
-      "eslint.config.*",
       "playwright.config.*"
     ],
     "context": [
-      "app/**",
-      "components/**",
-      "lib/**",
-      "next.config.*",
-      "tailwind.config.*",
-      "postcss.config.*",
+      "src/**",
+      "scripts/**/*.ts",
       "tsconfig*.json",
-      "eslint.config.*",
       "playwright.config.*"
     ],
     "limits": {
@@ -60,11 +50,9 @@
     "install": "pnpm install --frozen-lockfile --ignore-scripts",
     "commands": [
       "pnpm exec tsc --noEmit",
-      "pnpm test -- --passWithNoTests"
+      "pnpm test"
     ],
-    "env": {
-      "NEXT_TELEMETRY_DISABLED": "1"
-    },
+    "env": {},
     "timeoutMinutes": 25
   },
   "inference": {
