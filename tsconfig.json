@@ -32,9 +32,7 @@
     "types": [
       "react",
       "react-dom",
-      "node",
-      "jest",
-      "@testing-library/jest-dom"
+      "node"
     ]
   },
   "include": [

@@ -48,7 +48,7 @@ no infrastructure or runner access policy.
 
 ## Install Limits and Caches
 
-- Security audit, Jest, and TypeScript jobs stop after 10 minutes. Build and Playwright jobs stop after 15 minutes. Dependency Review stops after 5 minutes.
+- Security audit, unit test, and TypeScript jobs stop after 10 minutes. Build and Playwright jobs stop after 15 minutes. Dependency Review stops after 5 minutes.
 - Each package, browser, or Linux-library install stops after 5 minutes; Node/pnpm setup after 3 minutes; explicit cache operations after 2 minutes. Setup failures fail the job. Do not retry timed-out setup automatically or raise its limit to obtain a green result.
 - The pnpm content-addressed store is cached; `node_modules` is not cached. Frozen installs with `--prefer-offline` validate the lockfile, reuse downloaded packages, and run required lifecycle scripts.
 - Playwright runs on `ubuntu-latest`. The job reads the `@playwright/test` version locked for the root devDependency in `pnpm-lock.yaml` and runs the tests in `mcr.microsoft.com/playwright:v<that version>-noble` as uid 1001, with a 2 GB `/dev/shm`. The image already contains the system libraries and browser builds for that version, so the job does not apt-install them and does not download browsers. A missing noble tag fails the job. Chromium, Firefox, WebKit, Mobile Chrome, and Mobile Safari all still run.
@@ -59,7 +59,7 @@ no infrastructure or runner access policy.
 ### 1) Test Stage
 
 #### Job: `jest-tests` (Jest Tests)
-Purpose: unit/integration validation and coverage upload.
+Purpose: unit/integration validation with Node's built-in test runner. The job keeps its old name because branch protection requires that check name.
 
 Steps:
 1. Checkout (`actions/checkout@v4`)

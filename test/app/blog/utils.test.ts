@@ -1,23 +1,17 @@
-import fs from 'fs'
-import path from 'path'
-import { getBlogPosts } from '../../../app/blog/utils'
+import assert from 'node:assert/strict'
+import { afterEach, describe, it, mock } from 'node:test'
+import fs from 'node:fs'
+import { getBlogPosts } from '../../../app/blog/utils.ts'
 
-// Mock fs module
-jest.mock('fs')
-jest.mock('path')
-
-const mockFs = fs as jest.Mocked<typeof fs>
-const mockPath = path as jest.Mocked<typeof path>
+/** Makes the posts directory hold `files`, each with the same content. */
+function stubPosts(files: string[], content = '') {
+  mock.method(fs, 'readdirSync', () => files)
+  return mock.method(fs, 'readFileSync', () => content)
+}
 
 describe('blog utils', () => {
-  beforeEach(() => {
-    jest.clearAllMocks()
-    // Mock process.cwd()
-    jest.spyOn(process, 'cwd').mockReturnValue('/test/project')
-  })
-
   afterEach(() => {
-    jest.restoreAllMocks()
+    mock.restoreAll()
   })
 
   describe('getBlogPosts', () => {
@@ -26,38 +20,24 @@ describe('blog utils', () => {
 title: Test Post
 publishedAt: 2024-07-30
 summary: This is a test post
-tags: test, jest
+tags: test, node
 ---
 
 # Test Content
 
 This is the content of the test post.`
 
-      // Mock file system calls
-      mockFs.readdirSync.mockReturnValue(['test-post.mdx', 'another-post.mdx'] as any)
-      mockFs.readFileSync.mockReturnValue(mockMdxContent)
-      
-      // Mock path calls
-      mockPath.extname
-        .mockReturnValueOnce('.mdx')
-        .mockReturnValueOnce('.mdx')
-      mockPath.join
-        .mockReturnValueOnce('/test/project/app/blog/posts')
-        .mockReturnValueOnce('/test/project/app/blog/posts/test-post.mdx')
-        .mockReturnValueOnce('/test/project/app/blog/posts/another-post.mdx')
-      mockPath.basename
-        .mockReturnValueOnce('test-post')
-        .mockReturnValueOnce('another-post')
+      stubPosts(['test-post.mdx', 'another-post.mdx'], mockMdxContent)
 
       const result = getBlogPosts()
 
-      expect(result).toHaveLength(2)
-      expect(result[0]).toEqual({
+      assert.equal(result.length, 2)
+      assert.deepEqual(result[0], {
         metadata: {
           title: 'Test Post',
           publishedAt: '2024-07-30',
           summary: 'This is a test post',
-          tags: ['test', 'jest']
+          tags: ['test', 'node']
         },
         slug: 'test-post',
         content: '# Test Content\n\nThis is the content of the test post.'
@@ -65,29 +45,17 @@ This is the content of the test post.`
     })
 
     it('should filter out non-MDX files', () => {
-      mockFs.readdirSync.mockReturnValue(['test-post.mdx', 'readme.md', 'config.json'] as any)
-      mockPath.extname
-        .mockReturnValueOnce('.mdx')
-        .mockReturnValueOnce('.md')  
-        .mockReturnValueOnce('.json')
-
-      // Only expect calls for .mdx files
-      mockFs.readFileSync.mockReturnValue(`---
+      const readFile = stubPosts(['test-post.mdx', 'readme.md', 'config.json'], `---
 title: Test
 publishedAt: 2024-07-30
 summary: Test
 ---
 Content`)
-      
-      mockPath.join
-        .mockReturnValueOnce('/test/project/app/blog/posts')
-        .mockReturnValueOnce('/test/project/app/blog/posts/test-post.mdx')
-      mockPath.basename.mockReturnValueOnce('test-post')
 
       const result = getBlogPosts()
 
-      expect(result).toHaveLength(1)
-      expect(mockFs.readFileSync).toHaveBeenCalledTimes(1)
+      assert.equal(result.length, 1)
+      assert.equal(readFile.mock.callCount(), 1)
     })
 
     it('should handle posts without tags', () => {
@@ -99,17 +67,11 @@ summary: Post without tags
 
 Content here.`
 
-      mockFs.readdirSync.mockReturnValue(['no-tags.mdx'] as any)
-      mockFs.readFileSync.mockReturnValue(mockMdxContent)
-      mockPath.extname.mockReturnValue('.mdx')
-      mockPath.join
-        .mockReturnValueOnce('/test/project/app/blog/posts')
-        .mockReturnValueOnce('/test/project/app/blog/posts/no-tags.mdx')
-      mockPath.basename.mockReturnValue('no-tags')
+      stubPosts(['no-tags.mdx'], mockMdxContent)
 
       const result = getBlogPosts()
 
-      expect(result[0].metadata).toEqual({
+      assert.deepEqual(result[0].metadata, {
         title: 'No Tags Post',
         publishedAt: '2024-07-30',
         summary: 'Post without tags'
@@ -125,17 +87,11 @@ summary: "This has quotes around it"
 
 Content.`
 
-      mockFs.readdirSync.mockReturnValue(['quoted.mdx'] as any)
-      mockFs.readFileSync.mockReturnValue(mockMdxContent)
-      mockPath.extname.mockReturnValue('.mdx')
-      mockPath.join
-        .mockReturnValueOnce('/test/project/app/blog/posts')
-        .mockReturnValueOnce('/test/project/app/blog/posts/quoted.mdx')
-      mockPath.basename.mockReturnValue('quoted')
+      stubPosts(['quoted.mdx'], mockMdxContent)
 
       const result = getBlogPosts()
 
-      expect(result[0].metadata).toEqual({
+      assert.deepEqual(result[0].metadata, {
         title: 'Quoted Title',
         publishedAt: '2024-07-30',
         summary: 'This has quotes around it'
@@ -152,17 +108,11 @@ tags: javascript, react.js, next.js, typescript, testing
 
 Content.`
 
-      mockFs.readdirSync.mockReturnValue(['complex-tags.mdx'] as any)
-      mockFs.readFileSync.mockReturnValue(mockMdxContent)
-      mockPath.extname.mockReturnValue('.mdx')
-      mockPath.join
-        .mockReturnValueOnce('/test/project/app/blog/posts')
-        .mockReturnValueOnce('/test/project/app/blog/posts/complex-tags.mdx')
-      mockPath.basename.mockReturnValue('complex-tags')
+      stubPosts(['complex-tags.mdx'], mockMdxContent)
 
       const result = getBlogPosts()
 
-      expect(result[0].metadata.tags).toEqual([
+      assert.deepEqual(result[0].metadata.tags, [
         'javascript',
         'react.js', 
         'next.js',
@@ -172,12 +122,11 @@ Content.`
     })
 
     it('should handle empty directory', () => {
-      mockFs.readdirSync.mockReturnValue([] as any)
-      mockPath.join.mockReturnValue('/test/project/app/blog/posts')
+      stubPosts([])
 
       const result = getBlogPosts()
 
-      expect(result).toEqual([])
+      assert.deepEqual(result, [])
     })
   })
 })

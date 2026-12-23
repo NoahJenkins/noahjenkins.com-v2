@@ -1,58 +1,64 @@
-export {}
-
-const fs = require('node:fs')
-const os = require('node:os')
-const path = require('node:path')
-const { spawnSync } = require('node:child_process')
-const yaml = require('js-yaml')
-const workflow = yaml.load(fs.readFileSync(path.join(__dirname, '../../.github/workflows/ci.yml'), 'utf8'))
-const requiredChecks = require('../../scripts/branch-protection.json').required_status_checks.contexts
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+import { spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import * as yaml from 'js-yaml'
+const workflow = yaml.load(fs.readFileSync(path.join(import.meta.dirname, '../../.github/workflows/ci.yml'), 'utf8'))
+const requiredChecks: string[] = JSON.parse(
+  fs.readFileSync(path.join(import.meta.dirname, '../../scripts/branch-protection.json'), 'utf8')
+).required_status_checks.contexts
 
 describe('public repository CI runner policy', () => {
   function jobsNamed(name: string) {
     const files = ['ci.yml', 'dependency-review.yml']
     return files.flatMap((file) => {
-      const doc = yaml.load(fs.readFileSync(path.join(__dirname, '../../.github/workflows', file), 'utf8'))
+      const doc = yaml.load(fs.readFileSync(path.join(import.meta.dirname, '../../.github/workflows', file), 'utf8'))
       return Object.values(doc.jobs)
     }).filter((job: any) => job.name === name) as any[]
   }
 
-  test.each(requiredChecks)('%s runs directly on hosted infrastructure', (name: string) => {
-    const jobs = jobsNamed(name)
-    expect(jobs).toHaveLength(1)
-    expect(jobs[0]['runs-on']).toBe('ubuntu-latest')
-    expect(jobs[0].needs).toBeUndefined()
-    expect(jobs[0].if).toBeUndefined()
-  })
+  for (const name of requiredChecks) {
+    test(`${name} runs directly on hosted infrastructure`, () => {
+      const jobs = jobsNamed(name)
+      assert.equal(jobs.length, 1)
+      assert.equal(jobs[0]['runs-on'], 'ubuntu-latest')
+      assert.equal(jobs[0].needs, undefined)
+      assert.equal(jobs[0].if, undefined)
+    })
+  }
 
   test('all CI jobs stay hosted without PR-controlled runner selection', () => {
     const names = Object.values(workflow.jobs).map((job: any) => job.name)
-    expect([...requiredChecks].sort()).toEqual([...names, 'Dependency Review'].sort())
-    expect(requiredChecks).not.toContain('Security Audit')
+    assert.deepEqual([...requiredChecks].sort(), [...names, 'Dependency Review'].sort())
+    assert.ok(!requiredChecks.includes('Security Audit'))
     for (const job of Object.values(workflow.jobs) as any[]) {
-      expect(job['runs-on']).toBe('ubuntu-latest')
+      assert.equal(job['runs-on'], 'ubuntu-latest')
     }
-    expect(JSON.stringify(workflow)).not.toMatch(/OPTIPLEX_CI_ENABLED|optiplex-ci|runner-routing/)
+    assert.doesNotMatch(JSON.stringify(workflow), /OPTIPLEX_CI_ENABLED|optiplex-ci|runner-routing/)
   })
 
   test('all existing PR activities run the hosted checks', () => {
-    expect(workflow.on.pull_request.branches).toEqual(['main'])
-    expect(workflow.on.pull_request.types).toEqual(['opened', 'reopened', 'synchronize', 'ready_for_review'])
+    assert.deepEqual(workflow.on.pull_request.branches, ['main'])
+    assert.deepEqual(workflow.on.pull_request.types, ['opened', 'reopened', 'synchronize', 'ready_for_review'])
   })
 
   test('main pushes also remain hosted until external trust controls exist', () => {
-    expect(workflow.on.push.branches).toEqual(['main'])
+    assert.deepEqual(workflow.on.push.branches, ['main'])
     for (const job of Object.values(workflow.jobs) as any[]) {
-      expect(job['runs-on']).toBe('ubuntu-latest')
+      assert.equal(job['runs-on'], 'ubuntu-latest')
     }
   })
 
-  test.each(['dependency-review.yml', 'dependabot-auto-merge.yml', 'dependency-audit-fix.yml'])('%s retains hosted execution for every job', (file: string) => {
-    const hosted = yaml.load(fs.readFileSync(path.join(__dirname, '../../.github/workflows', file), 'utf8'))
-    for (const job of Object.values(hosted.jobs) as any[]) {
-      expect(job['runs-on']).toBe('ubuntu-latest')
-    }
-  })
+  for (const file of ['dependency-review.yml', 'dependabot-auto-merge.yml', 'dependency-audit-fix.yml']) {
+    test(`${file} retains hosted execution for every job`, () => {
+      const hosted = yaml.load(fs.readFileSync(path.join(import.meta.dirname, '../../.github/workflows', file), 'utf8'))
+      for (const job of Object.values(hosted.jobs) as any[]) {
+        assert.equal(job['runs-on'], 'ubuntu-latest')
+      }
+    })
+  }
 })
 
 
@@ -61,34 +67,36 @@ describe('CI setup budget and browser-cache policy', () => {
     'jest-tests': 10, 'playwright-tests': 15, typecheck: 10, build: 15,
   }
 
-  test.each(Object.entries(limits))('%s has a bounded job and setup steps', (name, limit) => {
-    const job = workflow.jobs[name]
-    expect(Number.isInteger(job['timeout-minutes'])).toBe(true)
-    expect(job['timeout-minutes']).toBeGreaterThan(0)
-    expect(job['timeout-minutes']).toBeLessThanOrEqual(limit)
-    for (const step of job.steps) {
-      const action = step.uses || ''
-      const command = step.run || ''
-      let cap: number | undefined
-      if (command.includes('pnpm install ') || command.includes('playwright install')) cap = 5
-      else if (/^(pnpm\/action-setup|actions\/setup-node)@/.test(action)) cap = 3
-      else if (action.startsWith('actions/cache@')) cap = 2
-      if (cap !== undefined) {
-        expect(Number.isInteger(step['timeout-minutes'])).toBe(true)
-        expect(step['timeout-minutes']).toBeGreaterThan(0)
-        expect(step['timeout-minutes']).toBeLessThanOrEqual(cap)
-        expect(step['continue-on-error']).not.toBe(true)
+  for (const [name, limit] of Object.entries(limits)) {
+    test(`${name} has a bounded job and setup steps`, () => {
+      const job = workflow.jobs[name]
+      assert.equal(Number.isInteger(job['timeout-minutes']), true)
+      assert.ok(job['timeout-minutes'] > 0)
+      assert.ok(job['timeout-minutes'] <= limit)
+      for (const step of job.steps) {
+        const action = step.uses || ''
+        const command = step.run || ''
+        let cap: number | undefined
+        if (command.includes('pnpm install ') || command.includes('playwright install')) cap = 5
+        else if (/^(pnpm\/action-setup|actions\/setup-node)@/.test(action)) cap = 3
+        else if (action.startsWith('actions/cache@')) cap = 2
+        if (cap !== undefined) {
+          assert.equal(Number.isInteger(step['timeout-minutes']), true)
+          assert.ok(step['timeout-minutes'] > 0)
+          assert.ok(step['timeout-minutes'] <= cap)
+          assert.notEqual(step['continue-on-error'], true)
+        }
+        if (command.includes('pnpm install ')) {
+          assert.equal(command, 'pnpm install --frozen-lockfile --prefer-offline')
+        }
       }
-      if (command.includes('pnpm install ')) {
-        expect(command).toBe('pnpm install --frozen-lockfile --prefer-offline')
-      }
-    }
-  })
+    })
+  }
 
   test('playwright runs in the official image that matches the locked browser build', () => {
-    const lock = yaml.load(fs.readFileSync(path.join(__dirname, '../../pnpm-lock.yaml'), 'utf8'))
+    const lock = yaml.load(fs.readFileSync(path.join(import.meta.dirname, '../../pnpm-lock.yaml'), 'utf8'))
     const version = lock.importers['.'].devDependencies['@playwright/test'].version
-    expect(version).toMatch(/^\d+\.\d+\.\d+$/)
+    assert.match(version, /^\d+\.\d+\.\d+$/)
     const job = workflow.jobs['playwright-tests']
     // Firefox and WebKit system libraries on ubuntu 26.04 are the GStreamer
     // and ffmpeg stack. The runner apt mirror stalls while fetching them, so
@@ -96,28 +104,28 @@ describe('CI setup budget and browser-cache policy', () => {
     // The tag is computed from the lockfile in this job. A predecessor job would
     // make this required check depend on another job, and GitHub treats a skipped
     // required check as success.
-    expect(job.container).toBeUndefined()
-    expect(job.needs).toBeUndefined()
-    expect(job.if).toBeUndefined()
-    expect(job['runs-on']).toBe('ubuntu-latest')
-    expect(job.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD).toBe('1')
+    assert.equal(job.container, undefined)
+    assert.equal(job.needs, undefined)
+    assert.equal(job.if, undefined)
+    assert.equal(job['runs-on'], 'ubuntu-latest')
+    assert.equal(job.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD, '1')
     const checkout = job.steps.find((step: any) => step.name === 'Checkout code')
-    expect(checkout.with['persist-credentials']).toBe(false)
+    assert.equal(checkout.with['persist-credentials'], false)
     const resolve = job.steps.find((step: any) => step.name === 'Resolve Playwright image')
-    expect(resolve['timeout-minutes']).toBe(2)
-    expect(resolve['continue-on-error']).not.toBe(true)
+    assert.equal(resolve['timeout-minutes'], 2)
+    assert.notEqual(resolve['continue-on-error'], true)
     const commands = job.steps.map((step: any) => step.run || '').join('\n')
-    expect(commands).toContain('mcr.microsoft.com/playwright:v${version}-noble')
-    expect(commands).toContain('--user 1001')
-    expect(commands).toContain('--shm-size=2g')
-    expect(commands).not.toContain('playwright install')
-    expect(commands).not.toContain('docker.sock')
-    expect(commands).not.toContain('--privileged')
-    expect(commands).not.toContain('GITHUB_TOKEN')
-    expect(job.steps.some((step: any) => step.with?.path === '~/.cache/ms-playwright')).toBe(false)
-    const projects = fs.readFileSync(path.join(__dirname, '../../playwright.config.ts'), 'utf8')
+    assert.ok(commands.includes('mcr.microsoft.com/playwright:v${version}-noble'))
+    assert.ok(commands.includes('--user 1001'))
+    assert.ok(commands.includes('--shm-size=2g'))
+    assert.ok(!commands.includes('playwright install'))
+    assert.ok(!commands.includes('docker.sock'))
+    assert.ok(!commands.includes('--privileged'))
+    assert.ok(!commands.includes('GITHUB_TOKEN'))
+    assert.equal(job.steps.some((step: any) => step.with?.path === '~/.cache/ms-playwright'), false)
+    const projects = fs.readFileSync(path.join(import.meta.dirname, '../../playwright.config.ts'), 'utf8')
     for (const name of ['chromium', 'firefox', 'webkit', 'Mobile Chrome', 'Mobile Safari']) {
-      expect(projects).toContain(`name: '${name}'`)
+      assert.ok(projects.includes(`name: '${name}'`))
     }
   })
 
@@ -127,7 +135,7 @@ describe('CI setup budget and browser-cache policy', () => {
     const envFile = path.join(cwd, 'github.env')
     const log = path.join(cwd, 'curl.log')
     fs.mkdirSync(bin)
-    // The workflow calls curl. Jest must not depend on mcr.microsoft.com.
+    // The workflow calls curl. The tests must not depend on mcr.microsoft.com.
     fs.writeFileSync(path.join(bin, 'curl'), `#!/bin/bash
 printf '%s\\n' "$*" >> "$CURL_LOG"
 if [ "\${CURL_FAIL:-}" = "1" ]; then
@@ -171,48 +179,48 @@ printf '%s' "\${CURL_HTTP_CODE:-200}"
   }
 
   test('the resolver selects the noble image for the locked version', () => {
-    const lockPath = path.join(__dirname, '../../pnpm-lock.yaml')
+    const lockPath = path.join(import.meta.dirname, '../../pnpm-lock.yaml')
     const lock = yaml.load(fs.readFileSync(lockPath, 'utf8'))
     const version = lock.importers['.'].devDependencies['@playwright/test'].version
     const result = runResolve(fs.readFileSync(lockPath, 'utf8'), '200')
-    expect(result.status).toBe(0)
-    expect(result.saved).toBe(`PLAYWRIGHT_VERSION=${version}\n`)
-    expect(result.stdout).toContain(`Using Playwright image mcr.microsoft.com/playwright:v${version}-noble`)
-    expect(result.calls).toContain(`https://mcr.microsoft.com/v2/playwright/manifests/v${version}-noble`)
+    assert.equal(result.status, 0)
+    assert.equal(result.saved, `PLAYWRIGHT_VERSION=${version}\n`)
+    assert.ok(result.stdout.includes(`Using Playwright image mcr.microsoft.com/playwright:v${version}-noble`))
+    assert.ok(result.calls.includes(`https://mcr.microsoft.com/v2/playwright/manifests/v${version}-noble`))
   })
 
   test('the resolver strips a peer suffix and still requires the published image', () => {
     const result = runResolve(lockWithVersion('1.65.2(@playwright/test@1.65.2)'), '200')
-    expect(result.status).toBe(0)
-    expect(result.saved).toBe('PLAYWRIGHT_VERSION=1.65.2\n')
-    expect(result.calls).toContain('https://mcr.microsoft.com/v2/playwright/manifests/v1.65.2-noble')
+    assert.equal(result.status, 0)
+    assert.equal(result.saved, 'PLAYWRIGHT_VERSION=1.65.2\n')
+    assert.ok(result.calls.includes('https://mcr.microsoft.com/v2/playwright/manifests/v1.65.2-noble'))
   })
 
   test('the resolver fails when the noble image is not published', () => {
     const result = runResolve(lockWithVersion('9.9.9'), '404')
-    expect(result.status).not.toBe(0)
-    expect(`${result.stdout}\n${result.stderr}`).toContain('Playwright image mcr.microsoft.com/playwright:v9.9.9-noble does not exist')
-    expect(result.saved).not.toContain('PLAYWRIGHT_VERSION=')
-    expect(result.calls).toContain('https://mcr.microsoft.com/v2/playwright/manifests/v9.9.9-noble')
+    assert.notEqual(result.status, 0)
+    assert.ok(`${result.stdout}\n${result.stderr}`.includes('Playwright image mcr.microsoft.com/playwright:v9.9.9-noble does not exist'))
+    assert.ok(!result.saved.includes('PLAYWRIGHT_VERSION='))
+    assert.ok(result.calls.includes('https://mcr.microsoft.com/v2/playwright/manifests/v9.9.9-noble'))
   })
 
   test('the resolver fails when the registry request fails', () => {
     const result = runResolve(lockWithVersion('1.65.2'), '200', true)
-    expect(result.status).not.toBe(0)
-    expect(`${result.stdout}\n${result.stderr}`).toContain('the registry request failed')
-    expect(result.saved).not.toContain('PLAYWRIGHT_VERSION=')
-    expect(result.calls).toContain('https://mcr.microsoft.com/v2/playwright/manifests/v1.65.2-noble')
+    assert.notEqual(result.status, 0)
+    assert.ok(`${result.stdout}\n${result.stderr}`.includes('the registry request failed'))
+    assert.ok(!result.saved.includes('PLAYWRIGHT_VERSION='))
+    assert.ok(result.calls.includes('https://mcr.microsoft.com/v2/playwright/manifests/v1.65.2-noble'))
   })
 
   test('the resolver rejects a version that is not a stable release', () => {
     const marker = path.join(os.tmpdir(), `pw-pwned-${process.pid}`)
     fs.rmSync(marker, { force: true })
     const result = runResolve(lockWithVersion(`1.2.3;$(touch ${marker})`), '200')
-    expect(result.status).not.toBe(0)
-    expect(fs.existsSync(marker)).toBe(false)
-    expect(result.saved).not.toContain('PLAYWRIGHT_VERSION=')
-    expect(result.calls).toBe('')
-    expect(`${result.stdout}\n${result.stderr}`).toContain('not a stable X.Y.Z release')
+    assert.notEqual(result.status, 0)
+    assert.equal(fs.existsSync(marker), false)
+    assert.ok(!result.saved.includes('PLAYWRIGHT_VERSION='))
+    assert.equal(result.calls, '')
+    assert.ok(`${result.stdout}\n${result.stderr}`.includes('not a stable X.Y.Z release'))
     fs.rmSync(marker, { force: true })
   })
 })

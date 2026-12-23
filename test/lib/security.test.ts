@@ -1,15 +1,15 @@
-import { encodePathSegment, escapeXml, toSafeJsonLd } from '../../lib/security'
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { encodePathSegment, escapeXml, toSafeJsonLd } from '../../lib/security.ts'
 
 describe('security utilities', () => {
   it('encodes URL path segments safely', () => {
-    expect(encodePathSegment('hello world')).toBe('hello%20world')
-    expect(encodePathSegment('../post?<script>')).toBe('..%2Fpost%3F%3Cscript%3E')
+    assert.equal(encodePathSegment('hello world'), 'hello%20world')
+    assert.equal(encodePathSegment('../post?<script>'), '..%2Fpost%3F%3Cscript%3E')
   })
 
   it('escapes XML reserved characters', () => {
-    expect(escapeXml(`<tag attr="x">Tom & Jerry's</tag>`)).toBe(
-      '&lt;tag attr=&quot;x&quot;&gt;Tom &amp; Jerry&apos;s&lt;/tag&gt;'
-    )
+    assert.equal(escapeXml(`<tag attr="x">Tom & Jerry's</tag>`), '&lt;tag attr=&quot;x&quot;&gt;Tom &amp; Jerry&apos;s&lt;/tag&gt;')
   })
 
   it('serializes JSON-LD safely for script tag injection context', () => {
@@ -18,8 +18,8 @@ describe('security utilities', () => {
       body: 'safe & sound',
     })
 
-    expect(serialized).not.toContain('</script>')
-    expect(serialized).toContain('\\u003c/script\\u003e')
-    expect(serialized).toContain('\\u0026')
+    assert.ok(!serialized.includes('</script>'))
+    assert.ok(serialized.includes('\\u003c/script\\u003e'))
+    assert.ok(serialized.includes('\\u0026'))
   })
 })

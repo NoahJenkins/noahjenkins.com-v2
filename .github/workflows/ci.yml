@@ -58,7 +58,7 @@ jobs:
         timeout-minutes: 5
         run: pnpm install --frozen-lockfile --prefer-offline
 
-      - name: Run Jest tests
+      - name: Run unit tests
         run: pnpm test
 
   playwright-tests:

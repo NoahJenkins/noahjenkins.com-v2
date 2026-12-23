@@ -31,7 +31,7 @@ const projects: Project[] = [
     title: "Noah Jenkins Portfolio v2",
     description: "Current portfolio website built with Next.js 13+ featuring dynamic GitHub integration, interactive terminal, voice demos, and a modern responsive design.",
     category: "Web/Mobile Development",
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel", "Jest", "Playwright"],
+    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel", "Playwright"],
     liveUrl: "https://www.noahjenkins.com",
     githubUrl: "https://github.com/NoahJenkins/noahjenkins.com-v2",
     featured: true,

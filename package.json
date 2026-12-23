@@ -11,13 +11,13 @@
     "build": "next build --webpack",
     "build:turbo": "next build",
     "start": "next start",
-    "test": "jest --coverage",
-    "test:watch": "jest --watch",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --experimental-test-coverage \"test/{app,github,lib}/**/*.test.ts\"",
+    "test:watch": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --watch \"test/{app,github,lib}/**/*.test.ts\"",
     "test:ui": "playwright test",
     "test:ui:headed": "playwright test --headed",
     "test:ui:debug": "playwright test --debug",
     "test:all": "pnpm test && pnpm test:ui",
-    "test:all:ci": "pnpm test -- --passWithNoTests && pnpm test:ui",
+    "test:all:ci": "pnpm test && pnpm test:ui",
     "test:all:clean": "pkill -f 'next dev' || true && pnpm test && pnpm test:ui"
   },
   "dependencies": {
@@ -48,11 +48,6 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.3",
-    "@types/jest": "^30.0.0",
-    "jest": "^30.5.2",
-    "jest-environment-jsdom": "^30.5.2",
     "js-yaml": "5.6.0"
   }
 }
