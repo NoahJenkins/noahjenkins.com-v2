@@ -19,7 +19,7 @@ export interface BlogPost {
 }
 
 export function parsePost(slug: string, source: string): BlogPost {
-  const frontMatter = /---\s*([\s\S]*?)\s*---/.exec(source)
+  const frontMatter = /^---\s*([\s\S]*?)\s*---/.exec(source)
   if (!frontMatter) throw new Error(`${slug}: front matter is missing`)
 
   const fields = new Map<string, string>()

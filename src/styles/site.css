@@ -72,10 +72,14 @@ body {
   /* Wins over the bg-* classes: the browser's color scheme sets the page color. */
   background: transparent;
 }
+/* The site is dark only, whatever theme the visitor's system uses. */
+html {
+  color-scheme: dark;
+}
 
 /* Blog posts. The --sh colors are those of inline code. */
 :root {
-  --sh-identifier: #354150;
+  --sh-identifier: white;
   --sh-sign: #8996a3;
   --sh-property: #e25a1c;
 }
@@ -90,7 +94,7 @@ body {
 }
 .prose .anchor::after {
   content: '#';
-  color: var(--color-neutral-300);
+  color: var(--color-neutral-700);
 }
 .prose :hover > .anchor {
   visibility: visible;
@@ -98,7 +102,7 @@ body {
 .prose a {
   text-decoration-line: underline;
   text-decoration-thickness: 0.1em;
-  text-decoration-color: var(--color-neutral-400);
+  text-decoration-color: var(--color-neutral-600);
   text-underline-offset: 2px;
   transition: all var(--tw-duration, var(--default-transition-duration)) var(--default-transition-timing-function);
 }
@@ -107,8 +111,8 @@ body {
   overflow-x: auto;
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
-  background-color: var(--color-neutral-50);
-  border: 1px solid var(--color-neutral-200);
+  background-color: var(--color-neutral-900);
+  border: 1px solid var(--color-neutral-900);
   border-radius: var(--radius-lg);
 }
 .prose code {
@@ -128,7 +132,7 @@ body {
 }
 .prose p {
   margin-block: calc(var(--spacing) * 4);
-  color: var(--color-neutral-800);
+  color: var(--color-neutral-200);
 }
 .prose :is(h1, h2, h3, h4) {
   margin-top: calc(var(--spacing) * 6);
@@ -159,28 +163,6 @@ body {
 }
 .prose > :first-child {
   margin-block: 1.25em !important;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sh-identifier: white;
-  }
-  html {
-    color-scheme: dark;
-  }
-  .prose a {
-    text-decoration-color: var(--color-neutral-600);
-  }
-  .prose .anchor::after {
-    color: var(--color-neutral-700);
-  }
-  .prose pre {
-    background-color: var(--color-neutral-900);
-    border-color: var(--color-neutral-900);
-  }
-  .prose p {
-    color: var(--color-neutral-200);
-  }
 }
 
 pre {

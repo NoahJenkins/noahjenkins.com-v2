@@ -80,7 +80,7 @@ const PREFETCH = raw(
 
 export function renderDocument(page: Page, assets: Assets): string {
   const document = html`<!DOCTYPE html>
-    <html lang="en" class="text-black bg-white dark:text-white">
+    <html lang="en" class="text-white">
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

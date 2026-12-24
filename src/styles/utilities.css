@@ -1296,9 +1296,4 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
-  @media (prefers-color-scheme: dark) {
-    .dark\:text-white {
-      color: var(--color-white);
-    }
-  }
 }
