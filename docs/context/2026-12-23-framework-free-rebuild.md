@@ -56,7 +56,7 @@ Differences that remain:
 
 These need a decision about content or design, so this change does not touch them.
 
-- With a light system theme, blog paragraphs and the 404 page are nearly unreadable. Fixed the same day in a later change.
+- With a light system theme, blog paragraphs are nearly unreadable and the 404 page has a white background. Fixed the same day in a later change.
 - "Let's Connect" on the home page does nothing.
 - The 2020 post starts with a stray "e". Fixed the same day in a later change.
 - The Geist fonts were downloaded on every page but never used. They are gone; all text renders in the system font, as before. `AGENTS.md` still names Geist.
