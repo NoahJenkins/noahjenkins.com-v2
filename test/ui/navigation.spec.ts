@@ -7,24 +7,24 @@ test.describe('Navigation', () => {
     await expect(page.getByRole('heading', { name: 'Noah Jenkins' })).toBeVisible();
     
     // Navigate to About page
-    await page.getByRole('link', { name: 'About' }).first().click({ force: true });
+    await page.getByRole('link', { name: 'About' }).first().click();
     await expect(page).toHaveURL('/about');
     
     // Navigate to Projects page
-    await page.getByRole('link', { name: 'Projects' }).first().click({ force: true });
+    await page.getByRole('link', { name: 'Projects' }).first().click();
     await expect(page).toHaveURL('/projects');
     
     
     // Navigate to Voices page
-    await page.getByRole('link', { name: 'Voices' }).first().click({ force: true });
+    await page.getByRole('link', { name: 'Voices' }).first().click();
     await expect(page).toHaveURL('/voices');
     
     // Navigate to CSS Generator
-    await page.getByRole('link', { name: 'CSS Generator' }).first().click({ force: true });
+    await page.getByRole('link', { name: 'CSS Generator' }).first().click();
     await expect(page).toHaveURL('/tools/css-generator');
     
     // Navigate to Blog
-    await page.getByRole('link', { name: 'Blog' }).first().click({ force: true });
+    await page.getByRole('link', { name: 'Blog' }).first().click();
     await expect(page).toHaveURL('/blog');
   });
 
@@ -37,7 +37,7 @@ test.describe('Navigation', () => {
     await expect(page.getByRole('link', { name: 'Home' }).first()).toBeVisible();
     
     // Test mobile navigation (skip terminal since it's desktop-only)
-    await page.getByRole('link', { name: 'About' }).first().click({ force: true });
+    await page.getByRole('link', { name: 'About' }).first().click();
     await expect(page).toHaveURL('/about');
   });
 
