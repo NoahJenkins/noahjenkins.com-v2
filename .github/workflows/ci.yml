@@ -146,6 +146,8 @@ jobs:
         id: tested
         if: github.event_name == 'push'
         timeout-minutes: 1
+        # A timeout must not stop the tests below.
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
