@@ -153,20 +153,6 @@ jobs:
             echo "::error::Could not verify Playwright image ${image} for locked @playwright/test ${version}: registry HTTP ${http_code}."
             exit 1
           fi
-        
-      - name: Setup Node.js
-        timeout-minutes: 3
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '24'
-          
-      - name: Install pnpm
-        timeout-minutes: 3
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - name: Install dependencies
-        timeout-minutes: 5
-        run: pnpm install --frozen-lockfile --prefer-offline
 
       # A merge usually lands the exact files that its pull request tested. Then
       # the result is known. Any doubt or API error runs the tests.
@@ -193,6 +179,35 @@ jobs:
             echo "Playwright Tests passed for the same files in ${head}. Not running them again."
           fi
 
+      # Docker writes 3.4 GB when it unpacks the image, and then waits up to 10 s
+      # for the disk before it starts the container. In memory it does not wait.
+      # If the mount fails, Docker uses the disk. The pull runs during the setup
+      # steps below. If it fails, docker run pulls the image again.
+      - name: Start pulling the Playwright image
+        if: steps.tested.outputs.passed != 'true'
+        timeout-minutes: 1
+        run: |
+          sudo systemctl stop docker containerd
+          sudo mount -t tmpfs -o size=6g tmpfs /var/lib/containerd || echo "::warning::The Playwright image stays on disk."
+          sudo systemctl start containerd docker
+          nohup bash -c 'docker pull --quiet "$1"; touch "$2"' _ \
+            "mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble" "${RUNNER_TEMP}/image-pull-ended" \
+            > "${RUNNER_TEMP}/image-pull.log" 2>&1 &
+
+      - name: Setup Node.js
+        timeout-minutes: 3
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          
+      - name: Install pnpm
+        timeout-minutes: 3
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install dependencies
+        timeout-minutes: 5
+        run: pnpm install --frozen-lockfile --prefer-offline
+
       - name: Run Playwright tests
         if: steps.tested.outputs.passed != 'true'
         run: |
@@ -209,6 +224,8 @@ jobs:
             echo "::error::Node prefix ${node_home} does not include both node and corepack."
             exit 1
           fi
+          timeout 180 bash -c 'until [[ -f "$1" ]]; do sleep 0.2; done' _ "${RUNNER_TEMP}/image-pull-ended" || true
+          cat "${RUNNER_TEMP}/image-pull.log"
           docker run --rm \
             --user 1001 \
             --shm-size=2g \
