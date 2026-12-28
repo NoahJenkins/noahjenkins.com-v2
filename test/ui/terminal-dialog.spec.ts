@@ -79,6 +79,13 @@ test('it can be dragged past its edge without closing, and resized', { tag: '@en
   expect(Math.round(moved.y - before.y)).toBe(50);
   await expect(dialog(page)).toBeVisible();
 
+  // Selecting text may end outside the terminal too. The browser reports that as a click on the backdrop.
+  await page.mouse.move(moved.x + 200, moved.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(5, 5, { steps: 4 });
+  await page.mouse.up();
+  await expect(dialog(page)).toBeVisible();
+
   const corner = (await terminal.locator('[data-terminal-resize]').boundingBox())!;
   await page.mouse.move(corner.x + 8, corner.y + 8);
   await page.mouse.down();
