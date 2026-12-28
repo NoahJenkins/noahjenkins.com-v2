@@ -52,6 +52,7 @@ no infrastructure or runner access policy.
 - Each package, browser, or Linux-library install stops after 5 minutes; Node/pnpm setup after 3 minutes; explicit cache operations after 2 minutes. Setup failures fail the job. Do not retry timed-out setup automatically or raise its limit to obtain a green result.
 - Nothing is cached. The unit tests and the build import no npm package, so those jobs install nothing. The type check and Playwright jobs download the six packages in the lockfile with a frozen install, which takes less time than restoring a pnpm store.
 - Playwright runs on `ubuntu-latest`. The job reads the `@playwright/test` version locked for the root devDependency in `pnpm-lock.yaml` and runs the tests in `mcr.microsoft.com/playwright:v<that version>-noble` as uid 1001, with a 2 GB `/dev/shm`. The image already contains the system libraries and browser builds for that version, so the job does not apt-install them and does not download browsers. A missing noble tag fails the job. Chromium, Firefox, WebKit, Mobile Chrome, and Mobile Safari all still run.
+- On a push to `main`, the Playwright job skips the tests when the merged commit has the same git tree as the head of its pull request and `Playwright Tests` passed there. It runs them in every other case, including an API error.
 - Existing concurrency cancellation, required check names, platform routing, and test coverage remain unchanged. Failure artifacts remain available.
 
 ## Pipeline Stages
