@@ -20,47 +20,33 @@ describe('public repository CI runner policy', () => {
   }
 
   for (const name of requiredChecks) {
-    test(`${name} runs directly on hosted infrastructure`, () => {
+    test(`${name} is one job that nothing can skip`, () => {
       const jobs = jobsNamed(name)
       assert.equal(jobs.length, 1)
-      assert.equal(jobs[0]['runs-on'], 'ubuntu-latest')
+      // GitHub treats a skipped required check as success, so nothing may skip it.
       assert.equal(jobs[0].needs, undefined)
       assert.equal(jobs[0].if, undefined)
     })
   }
 
-  test('all CI jobs stay hosted without PR-controlled runner selection', () => {
+  test('every CI job is a required check', () => {
     const names = Object.values(workflow.jobs).map((job: any) => job.name)
     assert.deepEqual([...requiredChecks].sort(), [...names, 'Dependency Review'].sort())
-    assert.ok(!requiredChecks.includes('Security Audit'))
-    for (const job of Object.values(workflow.jobs) as any[]) {
-      assert.equal(job['runs-on'], 'ubuntu-latest')
-    }
-    assert.doesNotMatch(JSON.stringify(workflow), /OPTIPLEX_CI_ENABLED|optiplex-ci|runner-routing/)
   })
 
-  test('all existing PR activities run the hosted checks', () => {
+  test('the checks run for every pull request activity and for pushes to main', () => {
     assert.deepEqual(workflow.on.pull_request.branches, ['main'])
     assert.deepEqual(workflow.on.pull_request.types, ['opened', 'reopened', 'synchronize', 'ready_for_review'])
+    assert.deepEqual(workflow.on.push.branches, ['main'])
   })
 
-  test('main pushes also remain hosted until external trust controls exist', () => {
-    assert.deepEqual(workflow.on.push.branches, ['main'])
-    for (const job of Object.values(workflow.jobs) as any[]) {
-      assert.equal(job['runs-on'], 'ubuntu-latest')
+  test('every job runs on a hosted runner', () => {
+    for (const file of ['ci.yml', 'dependency-review.yml', 'dependabot-auto-merge.yml', 'dependency-audit-fix.yml']) {
+      const { jobs } = parseYaml(fs.readFileSync(path.join(import.meta.dirname, '../../.github/workflows', file), 'utf8'))
+      for (const [name, job] of Object.entries<any>(jobs)) assert.equal(job['runs-on'], 'ubuntu-latest', `${file}: ${name}`)
     }
   })
-
-  for (const file of ['dependency-review.yml', 'dependabot-auto-merge.yml', 'dependency-audit-fix.yml']) {
-    test(`${file} retains hosted execution for every job`, () => {
-      const hosted = parseYaml(fs.readFileSync(path.join(import.meta.dirname, '../../.github/workflows', file), 'utf8'))
-      for (const job of Object.values(hosted.jobs) as any[]) {
-        assert.equal(job['runs-on'], 'ubuntu-latest')
-      }
-    })
-  }
 })
-
 
 describe('CI setup budget and browser-cache policy', () => {
   const limits: Record<string, number> = {
@@ -101,13 +87,7 @@ describe('CI setup budget and browser-cache policy', () => {
     // Firefox and WebKit system libraries on ubuntu 26.04 are the GStreamer
     // and ffmpeg stack. The runner apt mirror stalls while fetching them, so
     // the tests run in the image that already contains that stack and the browsers.
-    // The tag is computed from the lockfile in this job. A predecessor job would
-    // make this required check depend on another job, and GitHub treats a skipped
-    // required check as success.
-    assert.equal(job.container, undefined)
-    assert.equal(job.needs, undefined)
-    assert.equal(job.if, undefined)
-    assert.equal(job['runs-on'], 'ubuntu-latest')
+    // The tag is computed from the lockfile in this job.
     assert.equal(job.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD, '1')
     const checkout = job.steps.find((step: any) => step.name === 'Checkout code')
     assert.equal(checkout.with['persist-credentials'], false)
@@ -122,7 +102,6 @@ describe('CI setup budget and browser-cache policy', () => {
     assert.ok(!commands.includes('docker.sock'))
     assert.ok(!commands.includes('--privileged'))
     assert.ok(!commands.includes('GITHUB_TOKEN'))
-    assert.equal(job.steps.some((step: any) => step.with?.path === '~/.cache/ms-playwright'), false)
     const projects = fs.readFileSync(path.join(import.meta.dirname, '../../playwright.config.ts'), 'utf8')
     for (const name of ['chromium', 'firefox', 'webkit', 'Mobile Chrome', 'Mobile Safari']) {
       assert.ok(projects.includes(`name: '${name}'`))

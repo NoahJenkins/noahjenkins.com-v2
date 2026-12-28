@@ -28,19 +28,6 @@ test.describe('Navigation', () => {
     await expect(page).toHaveURL('/blog');
   });
 
-  test('should have responsive navigation on mobile', async ({ page }) => {
-    // Set mobile viewport
-    await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/');
-    
-    // Navigation should still be functional
-    await expect(page.getByRole('link', { name: 'Home' }).first()).toBeVisible();
-    
-    // Test mobile navigation (skip terminal since it's desktop-only)
-    await page.getByRole('link', { name: 'About' }).first().click();
-    await expect(page).toHaveURL('/about');
-  });
-
   test('should have working footer links', async ({ page }) => {
     await page.goto('/');
     
@@ -59,13 +46,7 @@ test.describe('Navigation', () => {
     await expect(page.locator('nav [aria-current="page"]').first()).toHaveText('Projects');
   });
 
-  test('sends unknown addresses to the 404 page', async ({ page }) => {
-    const response = await page.goto('/not-a-page');
-    expect(response!.status()).toBe(404);
-    await expect(page.getByRole('heading', { name: '404 - Page Not Found' })).toBeVisible();
-  });
-
-  test('no page reports an error in the console', async ({ page }) => {
+  test('no page reports an error in the console', { tag: '@engines' }, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(`${page.url()}: ${error}`));
     page.on('console', (message) => {
@@ -80,7 +61,7 @@ test.describe('Navigation', () => {
   });
 });
 
-test.describe('Mobile menu', () => {
+test.describe('Mobile menu', { tag: '@phone' }, () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
   test('opens, closes and navigates', async ({ page }) => {

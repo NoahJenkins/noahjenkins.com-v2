@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Terminal' });
 
-test('the shortcut opens the terminal over the page, and again closes it', async ({ page }) => {
+test('the shortcut opens the terminal over the page, and again closes it', { tag: '@engines' }, async ({ page }) => {
   await page.keyboard.press('Control+`');
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page)).toContainText('Press Escape or Ctrl/Cmd+` to close terminal.');
@@ -18,7 +18,7 @@ test('the shortcut opens the terminal over the page, and again closes it', async
   await expect(dialog(page)).toBeVisible();
 });
 
-test('commands work in it', async ({ page }) => {
+test('commands work in it', { tag: '@engines' }, async ({ page }) => {
   await page.keyboard.press('Control+`');
   await dialog(page).getByRole('textbox').fill('whoami');
   await page.keyboard.press('Enter');
@@ -34,7 +34,7 @@ test('typed markup is shown as text', async ({ page }) => {
   await expect(dialog(page).locator('img')).toHaveCount(0);
 });
 
-test('Escape, the close button and the backdrop close it and return focus', async ({ page }) => {
+test('Escape, the close button and the backdrop close it and return focus', { tag: '@engines' }, async ({ page }) => {
   const link = page.getByRole('link', { name: 'Noah Jenkins' }).first();
   await link.focus();
   await page.keyboard.press('Control+`');
@@ -53,7 +53,7 @@ test('Escape, the close button and the backdrop close it and return focus', asyn
   await expect(dialog(page)).toHaveCount(0);
 });
 
-test('focus stays inside while it is open', async ({ page }) => {
+test('focus stays inside while it is open', { tag: '@engines' }, async ({ page }) => {
   await page.keyboard.press('Control+`');
   await expect(dialog(page)).toBeVisible();
   for (let index = 0; index < 5; index++) {
@@ -66,7 +66,7 @@ test('focus stays inside while it is open', async ({ page }) => {
   }
 });
 
-test('it can be dragged past its edge without closing, and resized', async ({ page }) => {
+test('it can be dragged past its edge without closing, and resized', { tag: '@engines' }, async ({ page }) => {
   await page.keyboard.press('Control+`');
   const terminal = dialog(page).locator('[data-terminal]');
   const before = (await terminal.boundingBox())!;

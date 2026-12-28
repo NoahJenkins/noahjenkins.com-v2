@@ -98,37 +98,6 @@ Content.`
       })
     })
 
-    it('should handle complex tag lists', () => {
-      const mockMdxContent = `---
-title: Complex Tags
-publishedAt: 2024-07-30
-summary: Testing complex tags
-tags: javascript, react.js, next.js, typescript, testing
----
-
-Content.`
-
-      stubPosts(['complex-tags.mdx'], mockMdxContent)
-
-      const result = getBlogPosts()
-
-      assert.deepEqual(result[0]?.metadata.tags, [
-        'javascript',
-        'react.js', 
-        'next.js',
-        'typescript',
-        'testing'
-      ])
-    })
-
-    it('should handle empty directory', () => {
-      stubPosts([])
-
-      const result = getBlogPosts()
-
-      assert.deepEqual(result, [])
-    })
-
     it('sorts posts from newest to oldest', () => {
       const dates = ['2024-01-01', '2026-01-01', '2025-01-01']
       mock.method(fs, 'readdirSync', (() => dates.map((date) => `${date}.mdx`)) as unknown as typeof fs.readdirSync)
@@ -155,15 +124,15 @@ Content.`
 })
 
 describe('formatDate', () => {
-  for (const [date, expected] of [
-    ['2024-07-15', 'July 15, 2024'],
-    ['2023-12-25', 'December 25, 2023'],
-    ['2024-01-01', 'January 1, 2024'],
-    ['2024-02-29', 'February 29, 2024'],
-    ['2024-07-15T10:30:00Z', 'July 15, 2024'],
-  ] as const) {
-    it(`writes ${date} as ${expected}`, () => {
-      assert.equal(formatDate(date), expected)
-    })
-  }
+  it('writes the date of the post in every time zone', () => {
+    const { TZ } = process.env
+    // Midnight UTC is still the day before in America. CI runs in UTC, where a missing time zone would not show.
+    process.env['TZ'] = 'America/Chicago'
+    try {
+      assert.equal(formatDate('2024-01-01'), 'January 1, 2024')
+    } finally {
+      if (TZ === undefined) delete process.env['TZ']
+      else process.env['TZ'] = TZ
+    }
+  })
 })

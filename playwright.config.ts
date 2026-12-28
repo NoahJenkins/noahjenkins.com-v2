@@ -14,6 +14,8 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
 
+  // Chromium runs every test. The others run only tests whose result can depend on
+  // the engine (@engines) or on a phone (@phone). See test/README.md.
   projects: [
     {
       name: 'chromium',
@@ -22,20 +24,22 @@ export default defineConfig({
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
+      grep: /@engines/,
     },
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
+      grep: /@engines/,
     },
     {
-      name: 'Mobile Chrome',  
+      name: 'Mobile Chrome',
       use: { ...devices['Pixel 5'] },
-      testIgnore: ['**/terminal*.spec.ts'], // Skip terminal tests on mobile
+      grep: /@phone/,
     },
     {
       name: 'Mobile Safari',
       use: { ...devices['iPhone 12'] },
-      testIgnore: ['**/terminal*.spec.ts'], // Skip terminal tests on mobile
+      grep: /@phone/,
     },
   ],
 

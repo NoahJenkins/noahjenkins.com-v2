@@ -1,233 +1,48 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Terminal Interface', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/terminal');
-  });
+// What each command answers is tested in test/lib/commands.test.ts, and the
+// parts that both terminals share in terminal-dialog.spec.ts.
+test.beforeEach(async ({ page }) => {
+  await page.goto('/terminal');
+});
 
-  test('should load terminal with welcome message', async ({ page }) => {
-    // Wait for terminal to load - use more specific selector
-    await expect(page.locator('main').getByText('noah@jenkins-terminal:~').first()).toBeVisible();
-    
-    // Check for welcome message
-    await expect(page.getByText('Welcome to Noah Jenkins Interactive Resume Terminal')).toBeVisible();
-    await expect(page.getByText('Type \'help\' to see available commands.')).toBeVisible();
-    
-    // Check for input field
-    await expect(page.locator('input[type="text"]')).toBeVisible();
-  });
+test('the terminal page welcomes, answers and clears', async ({ page }) => {
+  const terminal = page.locator('main');
+  const input = terminal.getByRole('textbox');
+  await expect(terminal).toContainText('Welcome to Noah Jenkins Interactive Resume Terminal');
+  await expect(terminal).toContainText("Type 'help' to see available commands.");
+  await expect(input).toBeFocused();
 
-  test('should display help command output', async ({ page }) => {
-    // Wait for terminal to be ready
-    await page.waitForSelector('input[type="text"]');
-    
-    // Type help command
-    await page.locator('input[type="text"]').fill('help');
-    await page.keyboard.press('Enter');
-    
-    // Check for help output
-    await expect(page.getByText('Available commands:')).toBeVisible();
-    await expect(page.getByText('help        - Show this help message')).toBeVisible();
-    await expect(page.getByText('about       - Personal summary')).toBeVisible();
-    await expect(page.getByText('experience  - Work history')).toBeVisible();
-    await expect(page.getByText('Navigate with UP/DOWN arrow keys for command history.')).toBeVisible();
-  });
+  await input.fill('whoami');
+  await input.press('Enter');
+  await expect(terminal).toContainText('Current session: Interactive Resume Terminal');
 
-  test('should execute about command', async ({ page }) => {
-    await page.waitForSelector('input[type="text"]');
-    
-    await page.locator('input[type="text"]').fill('about');
-    await page.keyboard.press('Enter');
-    
-    await expect(page.getByText('Noah Jenkins - Cloud Administrator, Full Stack Developer & Voice Actor')).toBeVisible();
-    await expect(page.getByText('Always learning, always building, always creating.')).toBeVisible();
-  });
+  await input.fill('clear');
+  await input.press('Enter');
+  await expect(terminal).not.toContainText('Current session');
+  await expect(terminal).not.toContainText('Welcome');
+});
 
-  test('should execute experience command', async ({ page }) => {
-    await page.waitForSelector('input[type="text"]');
-    
-    await page.locator('input[type="text"]').fill('experience');
-    await page.keyboard.press('Enter');
-    
-    await expect(page.getByText('Professional Experience:')).toBeVisible();
-    await expect(page.getByText('🏢 Middleby, Cloud Engineer')).toBeVisible();
-    await expect(page.getByText('🏢 MSI, Cloud Administrator')).toBeVisible();
-  });
+test('the arrow keys walk through the command history', async ({ page }) => {
+  const input = page.locator('main').getByRole('textbox');
+  for (const command of ['one', 'two']) {
+    await input.fill(command);
+    await input.press('Enter');
+  }
 
-  test('should execute skills command', async ({ page }) => {
-    await page.waitForSelector('input[type="text"]');
-    
-    await page.locator('input[type="text"]').fill('skills');
-    await page.keyboard.press('Enter');
-    
-    await expect(page.getByText('Technical Skills:')).toBeVisible();
-    await expect(page.getByText('☁️  Cloud Platforms:')).toBeVisible();
-    await expect(page.getByText('Azure: Azure Active Directory/Entra ID')).toBeVisible();
-  });
+  // Waits until the answer is complete: the input is hidden until then.
+  await input.click();
+  await input.press('ArrowUp');
+  await expect(input).toHaveValue('two');
+  await input.press('ArrowUp');
+  await expect(input).toHaveValue('one');
+  await input.press('ArrowDown');
+  await expect(input).toHaveValue('two');
+  await input.press('ArrowDown');
+  await expect(input).toHaveValue('');
+});
 
-  test('should execute whoami command', async ({ page }) => {
-    await page.waitForSelector('input[type="text"]');
-    
-    await page.locator('input[type="text"]').fill('whoami');
-    await page.keyboard.press('Enter');
-    
-    // Use more specific selector within main content area
-    await expect(page.locator('main').getByText('Noah Jenkins').first()).toBeVisible();
-    await expect(page.getByText('Current session: Interactive Resume Terminal')).toBeVisible();
-  });
-
-  test('should execute ls command', async ({ page }) => {
-    await page.waitForSelector('input[type="text"]');
-    
-    await page.locator('input[type="text"]').fill('ls');
-    await page.keyboard.press('Enter');
-    
-    await expect(page.getByText('Available sections:')).toBeVisible();
-    await expect(page.getByText('about.txt      experience.txt    skills.txt')).toBeVisible();
-    await expect(page.getByText('Use "cat [filename]" to view contents')).toBeVisible();
-  });
-
-  test('should execute cat command with file', async ({ page }) => {
-    await page.waitForSelector('input[type="text"]');
-    
-    await page.locator('input[type="text"]').fill('cat about.txt');
-    await page.keyboard.press('Enter');
-    
-    await expect(page.getByText('Noah Jenkins - Cloud Administrator, Full Stack Developer & Voice Actor')).toBeVisible();
-  });
-
-  test('should handle invalid command', async ({ page }) => {
-    await page.waitForSelector('input[type="text"]');
-    
-    await page.locator('input[type="text"]').fill('invalidcommand');
-    await page.keyboard.press('Enter');
-    
-    await expect(page.getByText('Command not found: invalidcommand')).toBeVisible();
-    await expect(page.getByText('Type \'help\' for available commands.')).toBeVisible();
-  });
-
-  test('should clear terminal with clear command', async ({ page }) => {
-    await page.waitForSelector('input[type="text"]');
-    
-    // First, add some content
-    await page.locator('input[type="text"]').fill('help');
-    await page.keyboard.press('Enter');
-    
-    // Verify content exists
-    await expect(page.getByText('Available commands:')).toBeVisible();
-    
-    // Clear terminal
-    await page.locator('input[type="text"]').fill('clear');
-    await page.keyboard.press('Enter');
-    
-    // Verify content is cleared (welcome message should be gone)
-    await expect(page.getByText('Available commands:')).not.toBeVisible();
-  });
-
-  test('should support command history with arrow keys', async ({ page }) => {
-    await page.waitForSelector('input[type="text"]');
-    
-    const input = page.locator('input[type="text"]');
-    
-    // Execute first command
-    await input.fill('help');
-    await page.keyboard.press('Enter');
-    
-    // Execute second command
-    await input.fill('about');
-    await page.keyboard.press('Enter');
-    
-    // Waits until the typing animation ends: the input is hidden until then
-    await input.click();
-    
-    // Use up arrow to get previous command
-    await page.keyboard.press('ArrowUp');
-    await expect(input).toHaveValue('about');
-    
-    // Use up arrow again to get earlier command
-    await page.keyboard.press('ArrowUp');
-    await expect(input).toHaveValue('help');
-    
-    // Use down arrow to go forward in history
-    await page.keyboard.press('ArrowDown');
-    await expect(input).toHaveValue('about');
-  });
-
-  test('should have working close button', async ({ page }) => {
-    // Wait for terminal to be fully loaded
-    await page.waitForSelector('input[type="text"]');
-    
-    // Click close button (red circle)
-    await page.locator('main .w-3.h-3.rounded-full.bg-red-500').click();
-    
-    // Terminal should be hidden
-    await expect(page.locator('main').getByText('noah@jenkins-terminal:~').first()).not.toBeVisible();
-  });
-
-  test('should have draggable functionality', async ({ page }) => {
-    await page.waitForSelector('.bg-black.border-2.border-\\[\\#00ff00\\]');
-    
-    const terminal = page.locator('.bg-black.border-2.border-\\[\\#00ff00\\]');
-    const header = page.locator('.bg-\\[\\#00ff00\\].text-black');
-    
-    // Get initial position
-    const initialBox = await terminal.boundingBox();
-    
-    // Drag terminal header
-    await header.hover();
-    await page.mouse.down();
-    await page.mouse.move(initialBox!.x + 100, initialBox!.y + 50);
-    await page.mouse.up();
-    
-    // Terminal should have moved (position should be different)
-    const newBox = await terminal.boundingBox();
-    expect(newBox!.x).not.toBe(initialBox!.x);
-  });
-
-  test('should execute easter egg commands', async ({ page }) => {
-    await page.waitForSelector('input[type="text"]');
-    
-    // Test R2D2 easter egg
-    await page.locator('input[type="text"]').fill('r2d2');
-    await page.keyboard.press('Enter');
-    
-    await expect(page.getByText('*BEEP BOOP* R2-D2 reporting for duty!')).toBeVisible();
-    await expect(page.getByText('May the Force be with you, young padawan.')).toBeVisible();
-  });
-
-  test('should be responsive on mobile viewport', async ({ page }) => {
-    // Set mobile viewport
-    await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/terminal');
-    
-    await page.waitForSelector('.bg-black.border-2.border-\\[\\#00ff00\\]');
-    
-    // Terminal should still be visible and functional
-    await expect(page.locator('.bg-black.border-2.border-\\[\\#00ff00\\]')).toBeVisible();
-    await expect(page.getByText('Welcome to Noah Jenkins Interactive Resume Terminal')).toBeVisible();
-    
-    // Input should still work
-    await page.locator('input[type="text"]').fill('help');
-    await page.keyboard.press('Enter');
-    
-    await expect(page.getByText('Available commands:')).toBeVisible();
-  });
-
-  test('should have proper keyboard accessibility', async ({ page }) => {
-    await page.waitForSelector('input[type="text"]');
-    
-    // Focus should automatically be on input
-    const input = page.locator('input[type="text"]');
-    await expect(input).toBeFocused();
-    
-    // Tab navigation should work
-    await page.keyboard.press('Tab');
-    // Focus might move to close button or other interactive elements
-    
-    // Enter key should submit commands
-    await input.fill('help');
-    await page.keyboard.press('Enter');
-    
-    await expect(page.getByText('Available commands:')).toBeVisible();
-  });
+test('the close button removes the terminal', async ({ page }) => {
+  await page.locator('main').getByRole('button', { name: 'Close terminal' }).click();
+  await expect(page.locator('main [data-terminal]')).toHaveCount(0);
 });
