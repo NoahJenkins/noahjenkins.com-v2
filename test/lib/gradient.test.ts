@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { generateCode, generateCSS, nextStopPosition, sortStops, type ColorStop, type GradientConfig } from '../../src/lib/gradient.ts'
+import vm from 'node:vm'
+import { generateCode, generateCSS, nextStopPosition, sortStops, type CodeFormat, type ColorStop, type GradientConfig } from '../../src/lib/gradient.ts'
 
 describe('CSS Generator Functions', () => {
   describe('generateCSS', () => {
@@ -69,40 +70,25 @@ describe('CSS Generator Functions', () => {
   })
 
   describe('generateCode', () => {
-    const mockGradient = 'linear-gradient(45deg, #ff6b6b 0%, #4ecdc4 100%)'
+    const config: GradientConfig = {
+      type: 'linear',
+      angle: 45,
+      colors: [{ id: '1', color: '#4ecdc4', position: 100 }, { id: '2', color: '#ff6b6b', position: 0 }],
+    }
+    const gradient = 'linear-gradient(45deg, #ff6b6b 0%, #4ecdc4 100%)'
 
-    it('should generate Tailwind config correctly', () => {
-      const result = generateCode('tailwind', mockGradient)
-      
-      assert.ok(result.includes('// tailwind.config.js'))
-      assert.ok(result.includes('module.exports = {'))
-      assert.ok(result.includes(`'custom-gradient': '${mockGradient}',`))
-      assert.ok(result.includes('// Usage in HTML'))
-      assert.ok(result.includes('<div class="bg-custom-gradient">'))
+    it('puts the gradient after the solid fallback, which would hide it otherwise', () => {
+      const backgrounds = (format: CodeFormat) =>
+        [...generateCode(format, config).matchAll(/^  background: (.+);$/gm)].map(([, value]) => value)
+      assert.deepEqual(backgrounds('css'), ['#ff6b6b', gradient])
+      assert.deepEqual(backgrounds('scss'), ['#ff6b6b', '$gradient'])
+      assert.ok(generateCode('scss', config).startsWith(`$gradient: ${gradient};\n`))
     })
 
-    it('should generate CSS code correctly', () => {
-      const result = generateCode('css', mockGradient)
-      const lines = result.split('\n')
-      
-      assert.equal(lines[0], '.gradient-element {')
-      assert.equal(lines[1], `  background: ${mockGradient};`)
-      assert.equal(lines[2], '  /* Fallback for older browsers */')
-      assert.equal(lines[3], '  background: #fecb3e;')
-      assert.equal(lines[4], '}')
-    })
-
-    it('should generate SCSS code correctly', () => {
-      const result = generateCode('scss', mockGradient)
-      const lines = result.split('\n')
-      
-      assert.equal(lines[0], `$gradient: ${mockGradient};`)
-      assert.equal(lines[1], '')
-      assert.equal(lines[2], '.gradient-element {')
-      assert.equal(lines[3], '  background: $gradient;')
-      assert.equal(lines[4], '  // Fallback for older browsers')
-      assert.equal(lines[5], '  background: #fecb3e;')
-      assert.equal(lines[6], '}')
+    it('writes a Tailwind configuration that Node.js can load', () => {
+      const module = { exports: {} }
+      vm.runInNewContext(generateCode('tailwind', config), { module })
+      assert.equal(JSON.stringify(module.exports), JSON.stringify({ theme: { extend: { backgroundImage: { 'custom-gradient': gradient } } } }))
     })
   })
 

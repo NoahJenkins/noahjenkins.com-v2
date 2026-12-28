@@ -25,6 +25,7 @@ export function parsePost(slug: string, source: string): BlogPost {
   const fields = new Map<string, string>()
   for (const line of frontMatter[1]!.split('\n')) {
     const [key, ...value] = line.split(': ')
+    if (value.length === 0) throw new Error(`${slug}: front matter must be "key: value" on one line, not "${line}"`)
     fields.set(key!.trim(), value.join(': ').trim().replace(/^['"](.*)['"]$/, '$1'))
   }
 

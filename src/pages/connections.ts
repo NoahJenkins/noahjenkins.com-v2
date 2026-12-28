@@ -49,19 +49,19 @@ export function connectionsPage(): Page {
           <div class="enter [animation-delay:0.5s] grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
             ${CONNECTIONS.map(
               ({ name, title, description, href, color }, index) => html`<div class="enter [animation-duration:0.6s] transition-transform hover:scale-[1.02] active:scale-[0.98]" ${delay(0.7 + index * 0.1)}>
-                <div class="${CARD} h-full group cursor-pointer">
+                <a href="${href}" target="_blank" rel="noopener noreferrer" class="${CARD} h-full group block" aria-label="Visit ${title}">
                   <div class="${CARD_HEADER} text-center">
                     <div class="w-16 h-16 rounded-full bg-gradient-to-r ${color} flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">${icon(name, 'h-8 w-8 text-white')}</div>
                     <h3 class="${CARD_TITLE} text-xl">${title}</h3>
                     <p class="text-sm text-gray-400">${description}</p>
                   </div>
                   <div class="${CARD_CONTENT} text-center">
-                    <a href="${href}" target="_blank" rel="noopener noreferrer" class="${button('outline')} w-full" aria-label="Visit ${title}">
+                    <span class="${button('outline')} w-full">
                       Visit
                       ${icon('external-link', 'ml-2 h-4 w-4')}
-                    </a>
+                    </span>
                   </div>
-                </div>
+                </a>
               </div>`,
             )}
           </div>

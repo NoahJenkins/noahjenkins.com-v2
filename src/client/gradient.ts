@@ -78,7 +78,7 @@ function update(change: Partial<GradientConfig> = {}): void {
 
   // New elements, so that the entrance animation plays again.
   find('[data-preview]').replaceWith(toElement(preview(mode, css)))
-  find('[data-code]').replaceWith(toElement(codeBlock(generateCode(format, css))))
+  find('[data-code]').replaceWith(toElement(codeBlock(generateCode(format, gradient))))
   for (const text of all('[data-gradient]')) text.textContent = css
   find('[data-mode-name]').textContent = mode
   find('[data-angle]').hidden = gradient.type === 'radial'
@@ -113,7 +113,7 @@ function removeStop(id: string): void {
 
 let copiedTimer: ReturnType<typeof setTimeout> | undefined
 async function copyCode(button: HTMLElement): Promise<void> {
-  await navigator.clipboard.writeText(generateCode(format, generateCSS(gradient)))
+  await navigator.clipboard.writeText(generateCode(format, gradient))
   const show = (isCopied: boolean) => {
     const [copyIcon, checkIcon] = button.querySelectorAll('svg')
     copyIcon!.classList.toggle('hidden', isCopied)
@@ -126,7 +126,7 @@ async function copyCode(button: HTMLElement): Promise<void> {
 }
 
 function downloadCode(): void {
-  const url = URL.createObjectURL(new Blob([generateCode(format, generateCSS(gradient))], { type: 'text/plain' }))
+  const url = URL.createObjectURL(new Blob([generateCode(format, gradient)], { type: 'text/plain' }))
   const link = document.createElement('a')
   link.href = url
   link.download = `gradient-${Date.now()}.${format === 'tailwind' ? 'js' : format}`

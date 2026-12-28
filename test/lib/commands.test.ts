@@ -32,6 +32,11 @@ describe('CommandProcessor', () => {
     assert.deepEqual(answer('clear'), ['CLEAR_TERMINAL'])
   })
 
+  it('lines up the help text', () => {
+    const columns = answer('help').filter((line) => line.startsWith('  ')).map((line) => line.indexOf(' - '))
+    assert.equal(new Set(columns).size, 1)
+  })
+
   it('opens every file that ls lists', () => {
     const files = new Set(answer('ls').join(' ').match(/\w+\.txt/g))
     assert.equal(files.size, 7)
@@ -49,11 +54,12 @@ describe('CommandProcessor', () => {
 
   it('names a command that it does not know', () => {
     assert.deepEqual(answer('unknown-command'), ['Command not found: unknown-command', "Type 'help' for available commands."])
-    assert.deepEqual(answer('cat'), ['Command not found: cat', "Type 'help' for available commands."])
   })
 
   it('opens only the first file, and names one that does not exist', () => {
     assert.deepEqual(answer('cat about.txt extra arguments'), answer('about'))
+    assert.deepEqual(answer('cat   about.txt'), answer('about'))
+    assert.deepEqual(answer('cat'), ['cat: missing file name', 'Example: cat about.txt'])
     assert.deepEqual(answer('cat nonexistent.txt'), ['cat: nonexistent.txt: No such file or directory'])
   })
 })

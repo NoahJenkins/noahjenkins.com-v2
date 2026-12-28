@@ -160,6 +160,12 @@ describe('pages', () => {
     for (const [target, page] of targets) assert.equal((await get(target)).status, 200, `${target} on ${page}`)
   })
 
+  it('have no button that a script cannot find', () => {
+    for (const [page, source] of html) {
+      for (const [button] of source.matchAll(/<button [^>]*>/g)) assert.match(button, / (id|data-[\w-]+)[= >]/, page)
+    }
+  })
+
   it('use only classes that have a style', () => {
     const css = ['base', 'utilities', 'site'].map((name) => fs.readFileSync(path.join(ROOT, `src/styles/${name}.css`), 'utf8')).join('\n')
     const styled = new Set([...css.matchAll(/\.((?:\\.|[\w-])+)/g)].map(([, name]) => name!.replaceAll('\\', '')))
@@ -194,6 +200,12 @@ describe('pages', () => {
       assert.equal(data['@type'], 'BlogPosting')
       assert.equal(data.headline, metadata.title)
       assert.equal(data.url, `https://noahjenkins.com/blog/${slug}`)
+    }
+    for (const [page, source] of html) {
+      if (page === '/' || page === '/not-a-page') continue
+      assert.ok(source.includes(`<meta property="og:url" content="https://noahjenkins.com${page}">`), page)
+      const title = /<title>(.+) \| Noah Jenkins<\/title>/.exec(source)![1]!
+      assert.ok(source.includes(`<meta property="og:title" content="${title}">`), page)
     }
     assert.match(html.get('/not-a-page')!, /<meta name="robots" content="noindex/)
   })

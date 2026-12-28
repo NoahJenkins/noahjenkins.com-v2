@@ -8,6 +8,8 @@ const WELCOME = [
   'Use UP/DOWN arrows to navigate command history.',
   '',
 ]
+/** These draw a picture, so their lines must not wrap. */
+const ART_COMMANDS = new Set(['r2d2', 'darth', 'moria', 'precious'])
 const MS_PER_CHARACTER = 5
 const MS_PER_LINE = 20
 
@@ -19,11 +21,11 @@ function element(tag: string, className: string, text = ''): HTMLElement {
 }
 
 /** Types the lines into a new block, character by character. */
-function typeLines(container: HTMLElement, lines: readonly string[], onDone?: () => void): void {
+function typeLines(container: HTMLElement, lines: readonly string[], onDone?: () => void, isArt = false): void {
   const block = element('div', 'font-mono text-sm')
   container.append(block)
   const addLine = () => {
-    const line = element('div', 'min-h-[1.2em] whitespace-pre')
+    const line = element('div', `min-h-[1.2em] ${isArt ? 'whitespace-pre' : 'whitespace-pre-wrap wrap-anywhere'}`)
     block.append(line)
     return line
   }
@@ -86,18 +88,28 @@ export function startTerminal(terminal: HTMLElement, options: { extraWelcome?: s
     body.scrollTop = body.scrollHeight
   }
 
+  /** The width of the input and the place of the block cursor follow the text. */
+  const showTyped = () => {
+    inputLine.style.setProperty('--typed', String(input.value.length))
+    scrollToEnd()
+  }
+  const setInput = (text: string) => {
+    input.value = text
+    showTyped()
+  }
+
   function run(command: string): void {
     const { output: lines } = processor.processCommand(command)
+    historyIndex = -1
     if (lines.includes('CLEAR_TERMINAL')) {
       output.replaceChildren()
       return
     }
     history.push(command)
-    historyIndex = -1
 
     const entry = element('div', 'mb-2')
-    const echo = element('div', 'flex items-center space-x-2 mb-1')
-    echo.append(element('span', 'text-[#00ff00]', PROMPT), element('span', 'text-white', command))
+    const echo = element('div', 'terminal-line mb-1')
+    echo.append(element('span', '', PROMPT), element('span', 'text-white wrap-anywhere', command))
     entry.append(echo)
     output.append(entry)
     inputLine.hidden = true
@@ -105,27 +117,28 @@ export function startTerminal(terminal: HTMLElement, options: { extraWelcome?: s
       inputLine.hidden = false
       input.focus()
       scrollToEnd()
-    })
+    }, ART_COMMANDS.has(command.trim().toLowerCase()))
     scrollToEnd()
   }
 
+  input.addEventListener('input', showTyped)
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
       event.preventDefault()
       const command = input.value
       if (!command.trim()) return
-      input.value = ''
+      setInput('')
       run(command)
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
       if (history.length === 0) return
       historyIndex = historyIndex === -1 ? history.length - 1 : Math.max(0, historyIndex - 1)
-      input.value = history[historyIndex]!
+      setInput(history[historyIndex]!)
     } else if (event.key === 'ArrowDown') {
       event.preventDefault()
       if (historyIndex === -1) return
       historyIndex = historyIndex + 1 < history.length ? historyIndex + 1 : -1
-      input.value = history[historyIndex] ?? ''
+      setInput(history[historyIndex] ?? '')
     }
   })
 
@@ -142,6 +155,7 @@ export function startTerminal(terminal: HTMLElement, options: { extraWelcome?: s
   drag(find('resize'), (start) => {
     const { offsetWidth, offsetHeight } = terminal
     return (event) => {
+      terminal.style.maxWidth = 'none'
       const height = Math.max(200, offsetHeight + event.clientY - start.clientY)
       terminal.style.width = `${Math.max(300, offsetWidth + event.clientX - start.clientX)}px`
       terminal.style.height = `${height}px`

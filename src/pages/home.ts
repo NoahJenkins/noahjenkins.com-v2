@@ -153,10 +153,10 @@ export function homePage(): Page {
                 Get to Know Me
                 ${icon('arrow-right', 'ml-2 h-4 w-4')}
               </a>
-              <button type="button" class="${button('outline', 'lg')}">
+              <a href="mailto:noah@noahjenkins.com" class="${button('outline', 'lg')}">
                 ${icon('mail', 'mr-2 h-4 w-4')}
                 Let's Connect
-              </button>
+              </a>
             </div>
           </div>
         </section>

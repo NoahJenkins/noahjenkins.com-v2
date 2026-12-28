@@ -5,8 +5,6 @@ import { BASE_URL } from '../lib/site.ts'
 import { footer, navbar } from './layout.ts'
 
 const SITE_TITLE = 'Noah Jenkins - Cloud Engineer & Web Developer'
-const SITE_DESCRIPTION =
-  'Cloud Engineer, Web Developer, and Voice Actor passionate about building scalable solutions and bringing stories to life.'
 const KEYWORDS =
   'Noah Jenkins,Cloud Engineer,Web Developer,Voice Actor,AWS,React,Next.js,DevOps,Full Stack,Voice Over'
 const DEFAULT_IMAGE = '/assets/images/Icon.jpeg'
@@ -28,38 +26,33 @@ function meta(name: string, content: string | undefined): Raw | false {
 }
 
 function socialTags(page: Page): (Raw | false)[] {
-  const { article } = page
-  if (article) {
-    const image = BASE_URL + article.image
-    return [
-      meta('og:title', page.title),
-      meta('og:description', page.description),
-      meta('og:url', BASE_URL + page.path),
-      meta('og:image', image),
-      meta('og:type', 'article'),
-      meta('article:published_time', article.publishedAt),
-      meta('twitter:card', 'summary_large_image'),
-      meta('twitter:title', page.title),
-      meta('twitter:description', page.description),
-      meta('twitter:image', image),
-    ]
-  }
+  const { article, description } = page
+  const title = page.path === '/' ? SITE_TITLE : page.title
+  const image = BASE_URL + (article?.image ?? DEFAULT_IMAGE)
   return [
-    meta('og:title', SITE_TITLE),
-    meta('og:description', SITE_DESCRIPTION),
-    meta('og:url', BASE_URL),
-    meta('og:site_name', 'Noah Jenkins Portfolio'),
-    meta('og:locale', 'en_US'),
-    meta('og:image', BASE_URL + DEFAULT_IMAGE),
-    meta('og:image:width', '1200'),
-    meta('og:image:height', '630'),
-    meta('og:image:alt', SITE_TITLE),
-    meta('og:type', 'website'),
-    meta('twitter:card', 'summary_large_image'),
-    meta('twitter:creator', '@GeekyVoices'),
-    meta('twitter:title', SITE_TITLE),
-    meta('twitter:description', 'Cloud Engineer, Web Developer, and Voice Actor passionate about building scalable solutions.'),
-    meta('twitter:image', BASE_URL + DEFAULT_IMAGE),
+    meta('og:title', title),
+    meta('og:description', description),
+    meta('og:url', page.path === '/' ? BASE_URL : BASE_URL + page.path),
+    meta('og:image', image),
+    meta('twitter:title', title),
+    meta('twitter:description', description),
+    meta('twitter:image', image),
+    ...(article
+      ? [
+          meta('og:type', 'article'),
+          meta('article:published_time', article.publishedAt),
+          meta('twitter:card', 'summary_large_image'),
+        ]
+      : [
+          meta('og:type', 'website'),
+          meta('og:site_name', 'Noah Jenkins Portfolio'),
+          meta('og:locale', 'en_US'),
+          meta('og:image:width', '886'),
+          meta('og:image:height', '886'),
+          meta('og:image:alt', 'Noah Jenkins'),
+          meta('twitter:card', 'summary'),
+          meta('twitter:creator', '@GeekyVoices'),
+        ]),
   ]
 }
 

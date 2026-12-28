@@ -175,7 +175,7 @@ function projectCard(project: Project, index: number): Raw {
         <div class="flex items-start justify-between mb-4">
           <div class="${GOLD_TILE}">${icon(project.category === 'web' ? 'code' : 'cloud', 'h-6 w-6 text-black')}</div>
           <div class="flex items-center space-x-1">
-            <div class="w-2 h-2 rounded-full ${status}"></div>
+            <div class="w-2 h-2 rounded-full bg-current ${status}"></div>
             <span class="text-xs font-medium ${status}">${project.status}</span>
           </div>
         </div>

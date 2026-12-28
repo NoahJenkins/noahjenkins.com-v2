@@ -114,6 +114,7 @@ Content.`
       assert.throws(() => parsePost('post', 'e---\ntitle: Post\npublishedAt: 2024-07-30\n---\nText'), /front matter is missing/)
       assert.throws(() => parsePost('post', '---\npublishedAt: 2024-07-30\n---\nText'), /title is missing/)
       assert.throws(() => parsePost('post', '---\ntitle: Post\npublishedAt: soon\n---\nText'), /publishedAt/)
+      assert.throws(() => parsePost('post', '---\ntitle: Post\npublishedAt: 2024-07-30\ntags:\n  - career\n---\nText'), /"key: value"/)
     })
   })
 
