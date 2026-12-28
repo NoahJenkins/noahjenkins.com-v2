@@ -113,7 +113,9 @@ Steps:
 
 ### 4) Vercel Deployment Stage
 
-The GitHub Actions workflow validates the application. Vercel's Git integration creates preview deployments for pull requests and production deployments for `main` outside that workflow. This includes Dependabot pull requests that only change GitHub Actions files.
+The GitHub Actions workflow validates the application. Vercel's Git integration creates preview deployments for pull requests and production deployments for `main` outside that workflow.
+
+`git.deploymentEnabled` in `vercel.json` turns previews off for `ci/**` and `dependabot/**` branches. Vercel's free plan allows 100 deployments a day across all of the account's sites, and these branches do not change the site: Dependabot updates only GitHub Actions and the test and type tools. Their pull requests have no Vercel check. No required check depends on Vercel, and the Build Check job still builds them. The merge to `main` deploys as usual.
 
 `vercel.json` turns the framework preset off, skips the dependency install and runs `scripts/build.ts`. That script writes the [Build Output API](https://vercel.com/docs/build-output-api/v3) format: static files, routes and one function (`/about`). These settings override the dashboard.
 
