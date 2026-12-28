@@ -1,5 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 
+// The players slide into place on scroll. On a busy computer a click lands where the button was.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 const player = (page: Page) => page.locator('[data-player]').first();
 const waveform = (page: Page) => player(page).getByRole('slider', { name: /^Position in/ });
 const seconds = async (page: Page) => Number(await waveform(page).getAttribute('aria-valuenow'));
