@@ -15,7 +15,7 @@ const effectiveOpacity = (locator: Locator) =>
 test.describe('Without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('server-rendered text is not left hidden waiting for scripts', async ({ page }) => {
+  test('server-rendered text is not left hidden waiting for scripts', { tag: '@engines' }, async ({ page }) => {
     await page.goto('/projects');
     for (const name of ['Projects', 'Web & Mobile Development', 'Have a Project in Mind?']) {
       const heading = page.getByRole('heading', { name, exact: true });
@@ -34,7 +34,7 @@ test.describe('Without JavaScript', () => {
   });
 });
 
-test('content below the fold is revealed on scroll', async ({ page }) => {
+test('content below the fold is revealed on scroll', { tag: ['@engines', '@phone'] }, async ({ page }) => {
   await page.goto('/projects');
   const heading = page.getByRole('heading', { name: 'Have a Project in Mind?' });
 
@@ -56,7 +56,7 @@ test('the headline types itself and stays readable for screen readers', async ({
 test.describe('With reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-  test('nothing moves and nothing is hidden', async ({ page }) => {
+  test('nothing moves and nothing is hidden', { tag: '@engines' }, async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('[data-typewriter] > span').first()).toHaveText(HEADLINE);
     await expect(page.locator('[data-typewriter] [aria-hidden]')).toHaveCount(0);

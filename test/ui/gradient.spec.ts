@@ -26,7 +26,7 @@ test('the controls change the preview and the code', async ({ page }) => {
   await expect(property(page)).toHaveText('linear-gradient(90deg, #fecb3e 0%, #ffb43f 100%)');
 });
 
-test('color stops can be added, typed, sorted and removed', async ({ page }) => {
+test('color stops can be added, typed, sorted and removed', { tag: '@engines' }, async ({ page }) => {
   const rows = page.locator('[data-stop]');
   await expect(rows.getByRole('button', { name: 'Remove color' }).first()).toBeHidden();
   await page.getByRole('button', { name: 'Add' }).click();
@@ -65,15 +65,9 @@ test('presets, preview modes and code formats', async ({ page }) => {
   }
 });
 
-test('the code can be copied', async ({ page, context, browserName }) => {
-  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  else {
-    // Only Chromium lets a test read the clipboard.
-    await page.evaluate(() => {
-      navigator.clipboard.writeText = async (text) => void ((window as unknown as { copied: string }).copied = text);
-      navigator.clipboard.readText = async () => (window as unknown as { copied: string }).copied;
-    });
-  }
+// Only Chromium lets a test read the clipboard, so this test runs only there.
+test('the code can be copied', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const copied = () => page.evaluate(() => navigator.clipboard.readText());
 
   await page.locator('[data-action="copy"]').click();
@@ -85,7 +79,7 @@ test('the code can be copied', async ({ page, context, browserName }) => {
   await expect.poll(copied).toBe('background: linear-gradient(90deg, #fecb3e 0%, #ffb43f 100%);');
 });
 
-test('the code can be downloaded', async ({ page }) => {
+test('the code can be downloaded', { tag: '@engines' }, async ({ page }) => {
   await page.getByRole('button', { name: 'SCSS' }).click();
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download' }).click();

@@ -7,14 +7,14 @@ const player = (page: Page) => page.locator('[data-player]').first();
 const waveform = (page: Page) => player(page).getByRole('slider', { name: /^Position in/ });
 const seconds = async (page: Page) => Number(await waveform(page).getAttribute('aria-valuenow'));
 
-test('nothing is downloaded before the first play', async ({ page }) => {
+test('nothing is downloaded before the first play', { tag: '@engines' }, async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
   await page.goto('/voices', { waitUntil: 'networkidle' });
   expect(requests.filter((url) => url.includes('/assets/audio/'))).toEqual([]);
 });
 
-test.describe('Playback', () => {
+test.describe('Playback', { tag: '@engines' }, () => {
   test.beforeEach(async ({ page, browserName }) => {
     // Playwright's WebKit build has no MP3 support on every system.
     test.skip(browserName === 'webkit' && process.platform === 'linux', 'needs an MP3 decoder');
@@ -65,7 +65,7 @@ test.describe('Playback', () => {
   });
 });
 
-test('says so when the audio cannot be loaded, and can try again', async ({ page }) => {
+test('says so when the audio cannot be loaded, and can try again', { tag: '@engines' }, async ({ page }) => {
   await page.route('**/assets/audio/*', (route) => route.fulfill({ status: 404, body: '' }));
   await page.goto('/voices');
   await player(page).getByRole('button', { name: 'Play Commercial Voice Demo' }).click();

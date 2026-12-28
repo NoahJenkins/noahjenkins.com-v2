@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 for (const path of ['/', '/blog', '/blog/2026-02-21-building-my-agentic-coding-workflow', '/no-such-page']) {
-  test(`${path} looks the same with a light and a dark system theme`, async ({ page }) => {
+  test(`${path} looks the same with a light and a dark system theme`, { tag: '@engines' }, async ({ page }) => {
     await page.goto(path);
 
     // Tries again while the page still settles after loading.

@@ -144,10 +144,11 @@ describe('renderReadme', () => {
   })
 
   it('stays fast on input that is built to be slow', () => {
-    const started = performance.now()
+    // Processor time, not clock time: a busy computer must not fail this test.
+    const started = process.cpuUsage()
     for (const part of ['<', '[', '*', '`', '![', '<a ', '<!--', '**a', '&#', '<img src="', '[a](', '# ', '- ', '<script>', 'a="', '<a href=https://a.example>']) {
       assertSafe(render(part.repeat(60_000)), part)
     }
-    assert.ok(performance.now() - started < 5000)
+    assert.ok(process.cpuUsage(started).user < 5_000_000)
   })
 })

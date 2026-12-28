@@ -19,7 +19,7 @@ node scripts/serve.ts --dev      # build, serve on http://localhost:3000, rebuil
 | `pnpm start` | Serves the built site |
 | `pnpm typecheck` | Checks types |
 | `pnpm test` | Unit tests, and tests of the built site |
-| `pnpm test:ui` | Playwright tests in five browsers. First run `pnpm exec playwright install` |
+| `pnpm test:ui` | Playwright tests in Chromium, and in four more browsers where the result can differ. First run `pnpm exec playwright install` |
 | `pnpm test:all` | Both test suites |
 
 There are no required environment variables. `GITHUB_TOKEN` is optional: it raises the GitHub API limit for the About page and never leaves the server.

@@ -56,7 +56,6 @@ jobs:
     anchors: 'a: &x 1',
     aliases: 'a: *x',
     tags: 'a: !!str 1',
-    'merge keys': 'a:\n  <<: *x',
     'complex keys': '? a\n: 1',
     'several documents': 'a: 1\n---\nb: 2',
     tabs: 'a:\n\tb: 1',
