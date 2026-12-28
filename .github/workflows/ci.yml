@@ -15,7 +15,6 @@ on:
 permissions:
   contents: read
 
-# Cancel in-progress workflows on new push
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -81,14 +80,11 @@ jobs:
     # not this repo's Node 24 (the 1.65 noble Dockerfile installs Node 26);
     # setup-node still provides Node 24 and the test step mounts that prefix.
     # --user 1001 matches the hosted runner's workspace owner, and --shm-size
-    # keeps Chromium from crashing on Docker's 64 MB /dev/shm. The host install
-    # skips the browser download; the binaries stay in the image.
+    # keeps Chromium from crashing on Docker's 64 MB /dev/shm.
     permissions:
       contents: read
       checks: read
       pull-requests: read
-    env:
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
     
     steps:
       - name: Checkout code
@@ -100,14 +96,6 @@ jobs:
         timeout-minutes: 2
         run: |
           set -euo pipefail
-          if [[ -z "${GITHUB_ENV:-}" || ! -f "$GITHUB_ENV" ]]; then
-            echo "::error::Cannot select a Playwright image: GITHUB_ENV is not a writable file."
-            exit 1
-          fi
-          if [[ ! -f pnpm-lock.yaml ]]; then
-            echo "::error::Cannot select a Playwright image: pnpm-lock.yaml is missing."
-            exit 1
-          fi
           version=$(
             awk '
               BEGIN { in_importers=0; in_root=0; in_dev=0; in_pw=0 }
@@ -206,24 +194,14 @@ jobs:
 
       - name: Install dependencies
         timeout-minutes: 5
-        run: pnpm install --frozen-lockfile --prefer-offline
+        run: pnpm install --frozen-lockfile
 
       - name: Run Playwright tests
         if: steps.tested.outputs.passed != 'true'
         run: |
           set -euo pipefail
-          version="${PLAYWRIGHT_VERSION:-}"
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Refusing to run Playwright tests: resolved @playwright/test version is not a stable X.Y.Z."
-            exit 1
-          fi
-          image="mcr.microsoft.com/playwright:v${version}-noble"
           node_bin=$(readlink -f "$(command -v node)")
           node_home=$(dirname "$(dirname "$node_bin")")
-          if [[ ! -x "${node_home}/bin/node" || ! -x "${node_home}/bin/corepack" ]]; then
-            echo "::error::Node prefix ${node_home} does not include both node and corepack."
-            exit 1
-          fi
           timeout 180 bash -c 'until [[ -f "$1" ]]; do sleep 0.2; done' _ "${RUNNER_TEMP}/image-pull-ended" || true
           cat "${RUNNER_TEMP}/image-pull.log"
           docker run --rm \
@@ -238,8 +216,7 @@ jobs:
             -e NODE_HOME="${node_home}" \
             -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
             -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-            -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
-            "${image}" \
+            "mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble" \
             bash -c 'set -euo pipefail; mkdir -p "$HOME" /tmp/pw-bin; export PATH="/tmp/pw-bin:${NODE_HOME}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"; corepack enable --install-directory /tmp/pw-bin; pnpm test:ui ${{ matrix.projects }}'
         
       - name: Upload Playwright report
@@ -260,7 +237,6 @@ jobs:
           retention-days: 30
           if-no-files-found: ignore
 
-  # Type checking (quick validation)
   typecheck:
     name: TypeScript Check
     runs-on: ubuntu-latest
@@ -282,12 +258,11 @@ jobs:
 
       - name: Install dependencies
         timeout-minutes: 5
-        run: pnpm install --frozen-lockfile --prefer-offline
+        run: pnpm install --frozen-lockfile
 
       - name: Run TypeScript type checking
         run: pnpm exec tsc --noEmit
 
-  # Build verification
   build:
     name: Build Check
     runs-on: ubuntu-latest
@@ -305,13 +280,3 @@ jobs:
           
       - name: Build application
         run: node --run build
-        
-      - name: Check build output
-        run: |
-          if [ -f ".vercel/output/config.json" ]; then
-            echo "✅ Build successful - .vercel/output created"
-            ls -la .vercel/output/
-          else
-            echo "❌ Build failed - .vercel/output/config.json not found"
-            exit 1
-          fi

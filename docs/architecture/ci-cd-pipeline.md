@@ -74,7 +74,7 @@ Steps in each browser job:
 2. Read the locked `@playwright/test` version from `pnpm-lock.yaml` and require registry HTTP 200 for `mcr.microsoft.com/playwright:v<version>-noble`
 3. Setup Node.js 24
 4. Setup pnpm
-5. Install dependencies with a frozen lockfile and browser download skipped
+5. Install dependencies with a frozen lockfile
 6. Run `pnpm test:ui` in that image as uid 1001 with a 2 GB `/dev/shm`, mounting the workspace and the Node 24 prefix
 7. Always upload artifacts:
    - `playwright-report/` as `playwright-report-<browser>`
@@ -107,7 +107,6 @@ Steps:
 1. Checkout
 2. Setup Node.js 24
 3. Build app: `node --run build`, with no install
-4. Verify that `.vercel/output/config.json` exists; fail job if missing
 
 ### 4) Vercel Deployment Stage
 
@@ -212,12 +211,6 @@ Vercel preview and production deployments are handled by the Git integration out
   - Inspect the uploaded `playwright-report-<browser>` and `playwright-test-results-<browser>` artifacts
   - Reproduce locally with `pnpm test:ui`
   - The job selects `mcr.microsoft.com/playwright:v<locked version>-noble` from `pnpm-lock.yaml` and fails if that manifest is not published. It does not run `playwright install-deps`.
-
-### Build verification failure (`.vercel/output/config.json` not found)
-- Symptom: `Build Check` fails at output verification.
-- Action:
-  - Review `pnpm build` logs for prior failure
-  - `scripts/build.ts` writes the file last, so a missing file means that the build stopped early
 
 ## Maintenance
 
