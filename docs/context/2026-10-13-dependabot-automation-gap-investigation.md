@@ -84,7 +84,7 @@ PR #286 is merged at `f440`. Production is READY; home and RSS checks returned H
 
 ### Approval and activation status
 
-The user approved implementation with the limits above. [The setup guide](../dependabot-controller-setup.md) records the remaining external prerequisites: verified main-only credential environments, dedicated App installation, state issue, user PAT and dispatcher user ID, trusted identities, App-bound required gate with strict up-to-date CI/stale-review dismissal/one approval, formal-review auto-approval, agent workflow approval behavior, an explicit provider cost cap, and an Actions budget. Request quotas are not monetary limits. Enable flags default to disabled. No live activation is established by this note.
+The user approved implementation with the limits above. The setup guide (since removed) records the remaining external prerequisites: verified main-only credential environments, dedicated App installation, state issue, user PAT and dispatcher user ID, trusted identities, App-bound required gate with strict up-to-date CI/stale-review dismissal/one approval, formal-review auto-approval, agent workflow approval behavior, an explicit provider cost cap, and an Actions budget. Request quotas are not monetary limits. Enable flags default to disabled. No live activation is established by this note.
 
 ## Open Questions
 

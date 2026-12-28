@@ -12,7 +12,7 @@ The setup diagnostic runs daily at 12:17 UTC, on manual runs, and on Dependabot 
 
 Validation: 282 Jest tests with coverage, Next.js build, post-build TypeScript, controller workflow actionlint, and whitespace checks passed. Full actionlint reports existing SC2086 warnings in `ci.yml` at lines 43, 82, 131, 192, and 232. The host defaults to Node 26 and disables lockfile use; installation succeeded with Node 24 on PATH and explicit `--lockfile=true`, frozen lockfile, and scripts disabled. No dependency files changed.
 
-No commit, push, PR, hosted run, paid request, credential write, activation, or deployment was performed. The App, variables, isolated keys, branch protection, and provider/billing setup still require the [activation contract](../dependabot-controller-setup.md). [ADR 0011](../adr/0011-use-opencode-go-for-dependabot-workers.md) retains model and budget choices. [Implementation plan](../plans/2026-10-20-dependabot-recovery.md).
+No commit, push, PR, hosted run, paid request, credential write, activation, or deployment was performed. The App, variables, isolated keys, branch protection, and provider/billing setup still require the activation contract (since removed). [ADR 0011](../adr/0011-use-opencode-go-for-dependabot-workers.md) retains model and budget choices.
 
 
 ## CI run association gap

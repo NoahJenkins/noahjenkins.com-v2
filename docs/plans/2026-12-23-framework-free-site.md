@@ -127,19 +127,6 @@ The five required check names stay. "Build Check" looks for `.vercel/output`. Un
 - A new post without an image needs one command to make its share image.
 - Automatic image resizing: new images need an entry in `src/lib/images.ts` and one command.
 
-## Rollback
-
-Revert the merge commit: it restores the Next.js source, the lockfile and `vercel.json`. Vercel's "Instant Rollback" to the previous deployment is faster and needs no build. No data, domain, secret or dashboard setting changes, so nothing else has to be undone.
-
-## Steps
-
-- [x] Audit, baseline measurements, screenshots of the old site
-- [x] Templates, CSS, pages, client scripts, build, server
-- [x] Markup, screenshot and interaction comparison with the old site
-- [x] Tests, CI, automation settings, docs
-- [x] Before/after measurements in `docs/context/`
-- [ ] Preview deployment check, review, merge, live check
-
 ## Review of this plan against the audit
 
 - Trailing slash: Next.js redirects `/about/`; the route rule must not turn `//example.com/` into an open redirect. Covered by a unit test.

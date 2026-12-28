@@ -44,4 +44,4 @@ Adopt **Option 3**.
 - Pull requests gain a dedicated dependency-diff security signal before merge.
 - Workflow action resolution becomes immutable and less susceptible to upstream tag drift.
 - Future action upgrades require explicit SHA updates, typically via Dependabot or deliberate maintainer updates.
-- Promoting `Dependency Review` to a required check remains a follow-up decision after observing runtime behavior.
+- `Dependency Review` later became a required check on `main`.

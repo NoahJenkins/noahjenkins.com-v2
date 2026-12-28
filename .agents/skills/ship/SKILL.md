@@ -44,8 +44,7 @@ reproduction, or a screenshot.
 - Reproduce the failure, fix it, then see the same reproduction pass.
 - Run the checks that CI runs for the files you changed.
 - For UI or content changes, run the app and look at the result.
-- Obey this repository's test rules. This skill does not permit a test that
-  `AGENTS.md` or `CONTRIBUTING.md` forbids.
+- Obey the test rules in `test/README.md`.
 
 ## Pull request
 

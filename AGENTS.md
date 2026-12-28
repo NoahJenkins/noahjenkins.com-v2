@@ -9,7 +9,7 @@ This is Noah Jenkins' personal portfolio, blog, and project showcase. It serves 
 The brand personality is technical, creative, and fun. The interface should feel capable and polished without becoming sterile, and it should preserve room for personal touches, playful interactions, voice-acting personality, and developer-focused details like the terminal experience.
 
 ### Aesthetic Direction
-Keep the current dark-first animated tech look. Use black and deep gray surfaces, high-contrast white/gray text, Geist typography, and the established gold/yellow accent gradient from `#fecb3e` to `#ffb43f`. Motion should stay bold but purposeful, using gradients, scroll reveals, hover states, and micro-interactions to make the site feel alive. Preserve terminal-green styling for CLI/terminal-specific surfaces. Do not introduce a light-mode-first redesign or a generic SaaS/marketing aesthetic.
+Keep the current dark-first animated tech look. Use black and deep gray surfaces, high-contrast white/gray text, the system sans-serif font, and the established gold/yellow accent gradient from `#fecb3e` to `#ffb43f`. Motion should stay bold but purposeful, using gradients, scroll reveals, hover states, and micro-interactions to make the site feel alive. Preserve terminal-green styling for CLI/terminal-specific surfaces. Do not introduce a light-mode-first redesign or a generic SaaS/marketing aesthetic.
 
 ### Design Principles
 - Lead with the work: make projects, skills, writing, demos, and proof points easy to find and scan.

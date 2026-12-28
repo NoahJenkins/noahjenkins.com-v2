@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Setup branch protection rules for CI/CD workflow
 
 SCRIPT_DIR="$(dirname "$0")"
@@ -18,11 +19,3 @@ gh api repos/:owner/:repo/branches/main/protection \
   --input "$CONFIG_FILE"
 
 echo "✅ Branch protection rules configured successfully!"
-echo ""
-echo "Rules applied from $CONFIG_FILE:"
-echo "- Require pull request reviews (1 reviewer)"
-echo "- Require status checks: Dependency Review, Unit Tests, Playwright Tests, TypeScript Check, Build Check"
-echo "- Require branches to be up to date before merging"
-echo "- Dismiss stale reviews when new commits are pushed"
-echo "- Prevent force pushes and branch deletion"
-echo "- Do not enforce rules for administrators (admin bypass enabled)"

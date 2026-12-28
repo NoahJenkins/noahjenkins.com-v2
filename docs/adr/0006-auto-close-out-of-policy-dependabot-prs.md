@@ -1,6 +1,6 @@
 # ADR 0006: Auto-Close Out-of-Policy Dependabot PRs
 
-**Status:** accepted  
+**Status:** superseded by [ADR 0008](./0008-reduce-dependabot-volume-and-harden-post-ci-automation.md)  
 **Date:** 2026-03-31
 
 ## Context

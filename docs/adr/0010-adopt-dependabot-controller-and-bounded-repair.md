@@ -48,7 +48,6 @@ Adopt option 3.
 ## Related documents
 
 - [Automation gap investigation](../context/2026-10-13-dependabot-automation-gap-investigation.md)
-- Controller setup guide (removed with the controller; see [pr-repair](../pr-repair.md))
 - [CI/CD pipeline](../architecture/ci-cd-pipeline.md)
 - [ADR 0008](./0008-reduce-dependabot-volume-and-harden-post-ci-automation.md)
 
@@ -60,12 +59,4 @@ Complete the approved separation of controller and dispatcher authority with ded
 
 Trusted jobs declare these environments; ordinary CI stays outside them. GitHub enforces the deployment policy before releasing environment secrets. Default-branch checkout and the trusted `pull_request_target` base remain required, and manual dispatch from another ref must be denied. [GitHub deployment and environment rules](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
 
-At discovery, credentials and activation variables were absent, so the merged controller was inactive and no credential exposure was observed. This is an implementation boundary correction before activation. The verified environment setup is recorded below; credential configuration and activation remain incomplete.
-
-### Environment setup status — 2026-10-13
-
-The owner saved both dedicated environments through Safari settings on October 13. API read-back confirmed selected-branch policies, exactly one Branch `main` rule each, no tags, `can_admins_bypass: false`, and zero secrets. The environment security setup is complete. Credentials and activation flags remain absent, and dispatch is inactive. Credential storage must wait until the workflow follow-up is merged and the remaining App, Copilot, and billing prerequisites are verified; completed environment policies alone do not establish activation.
-
-## Provider supersession — 2026-10-13
-
-[ADR 0011](./0011-use-opencode-go-for-dependabot-workers.md) replaces the Copilot PAT, reviewer identity, and formal Copilot review requirements above with OpenCode Go workers and App-authenticated independent review checks. This text remains the historical decision. App-bound gate authority, exact-head/base validation, protected scope, quotas, and main-only credential environments continue. The dispatch environment now holds only `OPENCODE_GO_API_KEY`; no Copilot activation settings or PAT are required by the current implementation.
+At discovery, credentials and activation variables were absent, so the merged controller was inactive and no credential exposure was observed.

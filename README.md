@@ -83,8 +83,7 @@ Vercel builds a preview for each pull request, except on `ci/**` and `dependabot
 - [Architecture](docs/architecture/)
 - [Decisions](docs/adr/)
 - [Notes](docs/context/)
-- [Tasks](docs/TODO.md)
-- [Agent skills](docs/README.skills.md): `format-blog-post` turns pasted text into a post
+- [`format-blog-post`](.github/skills/format-blog-post/SKILL.md): an agent skill that turns pasted text into a post
 
 ## License
 

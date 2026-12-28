@@ -1,6 +1,6 @@
 # ADR 0008: Reduce Dependabot Volume and Harden Post-CI Automation
 
-**Status:** accepted
+**Status:** accepted for update grouping; its approval, merge, and repair rules are replaced by [pr-repair](../pr-repair.md) and `dependabot-auto-merge.yml`
 
 **Date:** 2026-08-24
 

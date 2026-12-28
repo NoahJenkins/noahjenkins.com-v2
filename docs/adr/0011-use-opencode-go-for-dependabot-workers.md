@@ -45,9 +45,7 @@ Store the Go key only in the existing main-only `dependabot-dispatch` environmen
 
 ## Related documents
 
-- [OpenCode Go Dependabot design](../plans/2026-10-13-opencode-go-dependabot-design.md)
 - [ADR 0010](./0010-adopt-dependabot-controller-and-bounded-repair.md)
-- Controller setup guide (removed with the controller; see [pr-repair](../pr-repair.md))
 
 ## Implemented broker boundary
 
@@ -57,7 +55,7 @@ The trusted broker holds the real Go key and calls only the fixed Go chat endpoi
 
 Retain the selected models, isolation, two lifetime repairs, daily limits, claims, and exact-head/base review. Before automated work and merge-gate success, require the latest trusted Production deployment and status to succeed on current main. Failed, missing, stale, or unknown production evidence blocks the gate and cancels native merge intent. Use existing default-branch status/CI events with scheduled production recovery. Production rollback remains manual; no runtime probing or deployment write is added. Setup and exhausted repair decisions use bounded workflow diagnostics and the existing gate, not new issues or repeated paid tasks.
 
-See the [recovery plan](../plans/2026-10-20-dependabot-recovery.md) and [context evidence](../context/2026-10-20-dependabot-recovery.md). Local implementation does not authorize activation.
+See the [context evidence](../context/2026-10-20-dependabot-recovery.md). Local implementation does not authorize activation.
 
 
 For an explicitly empty CI run PR-association array, allow authenticated exact-head commit-to-PR association with full identity/head/base/repository matching. Retain current-main ancestry in the tested head and every existing CI origin/job/check gate. Contradictory nonempty run evidence cannot use this fallback.
