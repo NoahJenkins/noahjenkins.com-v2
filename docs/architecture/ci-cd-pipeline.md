@@ -50,7 +50,7 @@ no infrastructure or runner access policy.
 
 - Security audit, unit test, and TypeScript jobs stop after 10 minutes. Build and Playwright jobs stop after 15 minutes. Dependency Review stops after 5 minutes.
 - Each package, browser, or Linux-library install stops after 5 minutes; Node/pnpm setup after 3 minutes; explicit cache operations after 2 minutes. Setup failures fail the job. Do not retry timed-out setup automatically or raise its limit to obtain a green result.
-- The pnpm content-addressed store is cached; `node_modules` is not cached. Frozen installs with `--prefer-offline` validate the lockfile, reuse downloaded packages, and run required lifecycle scripts.
+- Nothing is cached. The unit tests and the build import no npm package, so those jobs install nothing. The type check and Playwright jobs download the six packages in the lockfile with a frozen install, which takes less time than restoring a pnpm store.
 - Playwright runs on `ubuntu-latest`. The job reads the `@playwright/test` version locked for the root devDependency in `pnpm-lock.yaml` and runs the tests in `mcr.microsoft.com/playwright:v<that version>-noble` as uid 1001, with a 2 GB `/dev/shm`. The image already contains the system libraries and browser builds for that version, so the job does not apt-install them and does not download browsers. A missing noble tag fails the job. Chromium, Firefox, WebKit, Mobile Chrome, and Mobile Safari all still run.
 - Existing concurrency cancellation, required check names, platform routing, and test coverage remain unchanged. Failure artifacts remain available.
 
@@ -64,11 +64,7 @@ Purpose: unit/integration validation with Node's built-in test runner.
 Steps:
 1. Checkout (`actions/checkout@v4`)
 2. Setup Node.js 24 (`actions/setup-node@v4`)
-3. Setup pnpm (`pnpm/action-setup`)
-4. Resolve pnpm store path into env var `STORE_PATH`
-5. Restore/save pnpm cache (`actions/cache@v4`) keyed by `pnpm-lock.yaml`
-6. Install dependencies (`pnpm install --frozen-lockfile --prefer-offline` from the cached pnpm store)
-7. Run tests: `pnpm test`
+3. Run tests: `node --run test`, with no install
 
 #### Job: `playwright-tests` (Playwright Tests)
 Purpose: end-to-end UI validation and artifact retention.
@@ -78,11 +74,9 @@ Steps:
 2. Read the locked `@playwright/test` version from `pnpm-lock.yaml` and require registry HTTP 200 for `mcr.microsoft.com/playwright:v<version>-noble`
 3. Setup Node.js 24
 4. Setup pnpm
-5. Set `STORE_PATH`
-6. Setup pnpm cache
-7. Install dependencies from the pnpm store with a frozen lockfile and browser download skipped
-8. Run `pnpm test:ui` in that image as uid 1001 with a 2 GB `/dev/shm`, mounting the workspace and the Node 24 prefix
-9. Always upload artifacts (`actions/upload-artifact@v4`):
+5. Install dependencies with a frozen lockfile and browser download skipped
+6. Run `pnpm test:ui` in that image as uid 1001 with a 2 GB `/dev/shm`, mounting the workspace and the Node 24 prefix
+7. Always upload artifacts (`actions/upload-artifact@v4`):
    - `playwright-report/` as `playwright-report`
    - `test-results/` as `playwright-test-results`
    - retention: 30 days
@@ -96,10 +90,8 @@ Steps:
 1. Checkout
 2. Setup Node.js 24
 3. Setup pnpm
-4. Set `STORE_PATH`
-5. Setup pnpm cache
-6. Install dependencies from the pnpm store with a frozen lockfile
-7. Run typecheck: `pnpm exec tsc --noEmit`
+4. Install dependencies with a frozen lockfile
+5. Run typecheck: `pnpm exec tsc --noEmit`
 
 Security/quality controls present in workflow:
 - Principle of least privilege via read-only GitHub token permissions
@@ -114,12 +106,8 @@ Purpose: verify production build can be produced.
 Steps:
 1. Checkout
 2. Setup Node.js 24
-3. Setup pnpm
-4. Set `STORE_PATH`
-5. Setup pnpm cache
-6. Install dependencies from the pnpm store with a frozen lockfile
-7. Build app: `pnpm build`
-8. Verify that `.vercel/output/config.json` exists; fail job if missing
+3. Build app: `node --run build`, with no install
+4. Verify that `.vercel/output/config.json` exists; fail job if missing
 
 ### 4) Vercel Deployment Stage
 
@@ -207,8 +195,7 @@ Vercel preview and production deployments are handled by the Git integration out
 - `dependabot-dispatch` environment only: `AI_GATEWAY_API_KEY` (pr-repair inference)
 
 ### Environment variables (names only)
-- `STORE_PATH` (set in each job for pnpm cache path)
-- `GITHUB_ENV` (GitHub Actions runtime environment file used to persist `STORE_PATH`)
+- `GITHUB_ENV` (GitHub Actions runtime environment file used to persist `PLAYWRIGHT_VERSION`)
 - `DEPENDABOT_CONTROLLER_APP_ID`, `PR_REPAIR_ENABLED` (must be exactly `true` to enable pr-repair)
 
 ## Troubleshooting
@@ -217,12 +204,6 @@ Vercel preview and production deployments are handled by the Git integration out
 - Symptom: `pnpm install --frozen-lockfile` fails.
 - Current behavior: workflow automatically falls back to `pnpm install --no-frozen-lockfile`.
 - Action: regenerate and commit lockfile locally if drift is unintended.
-
-### Cache misses or slow installs
-- Symptom: repeated full dependency installs.
-- Check:
-  - `pnpm-lock.yaml` changes (cache key includes lockfile hash)
-  - correctness of `STORE_PATH` export to `GITHUB_ENV`
 
 ### Playwright failures in CI
 - Symptom: UI tests fail only in GitHub Actions.
