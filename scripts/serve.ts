@@ -6,6 +6,7 @@
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import http from 'node:http'
+import type { AddressInfo } from 'node:net'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
 import type { OutputConfig, Route } from '../src/lib/routes.ts'
@@ -126,4 +127,8 @@ if (process.argv.includes('--dev')) {
   }
 }
 
-server.listen(PORT, () => console.log(`Serving http://localhost:${PORT}`))
+server.listen(PORT, () => {
+  // With PORT=0 the system chooses the port.
+  const { port } = server.address() as AddressInfo
+  console.log(`Serving http://localhost:${port}`)
+})

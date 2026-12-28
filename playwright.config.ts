@@ -9,7 +9,8 @@ export default defineConfig({
   workers: '50%',
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:3000',
+    // The web server sets SITE_PORT when it starts. See webServer.wait.
+    baseURL: `http://localhost:${process.env['SITE_PORT']}`,
     trace: 'on-first-retry',
   },
 
@@ -40,8 +41,9 @@ export default defineConfig({
 
   webServer: {
     command: 'pnpm build && pnpm start',
-    url: 'http://localhost:3000',
-    reuseExistingServer: false,
+    // Port 0 lets the system choose a free port, so worktrees can test at the same time.
+    env: { PORT: '0' },
+    wait: { stdout: /Serving http:\/\/localhost:(?<site_port>\d+)/ },
     timeout: 120 * 1000,
   },
 });
