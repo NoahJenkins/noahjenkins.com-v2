@@ -32,6 +32,8 @@ Create `lib/security.ts` with context-specific encoders and apply them at output
 
 Use these helpers where post metadata/slugs are interpolated into rendered outputs.
 
+Later change: `encodePathSegment` and `escapeXml` were removed. `encodeURIComponent` and `escapeHtml` in `src/lib/html.ts` do the same work.
+
 ## Consequences
 
 - Reduces XSS risk across mixed output contexts.

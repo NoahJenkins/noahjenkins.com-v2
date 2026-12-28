@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { afterEach, describe, it, mock } from 'node:test'
 import { getGitHubProfile } from '../../src/lib/github.ts'
 
-const USER = { public_repos: 25, followers: 100, following: 50 }
+const USER = { public_repos: 25, followers: 100 }
 const REPOSITORIES = [
   { stargazers_count: 10, forks_count: 5, language: 'JavaScript' },
   { stargazers_count: 15, forks_count: 3, language: 'TypeScript' },

@@ -71,7 +71,6 @@ function inline(text: string): Raw {
 function slugify(text: string): string {
   return text
     .toLowerCase()
-    .trim()
     .replace(/\s+/g, '-')
     .replace(/&/g, '-and-')
     .replace(/[^\w-]+/g, '')

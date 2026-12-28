@@ -20,7 +20,7 @@ function statistics(stats: GitHubStats): Raw {
     ${items.map(
       ([name, label, value], index) => html`<div class="enter [animation-duration:0.5s]" ${delay(index * 0.1)}>
         <div class="${CARD} text-center">
-          <div class="flex flex-col space-y-1.5 p-6 pb-2">
+          <div class="${CARD_HEADER} pb-2">
             <div class="w-8 h-8 mx-auto rounded-lg bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] flex items-center justify-center mb-2">${icon(name, 'h-4 w-4 text-black')}</div>
             <h3 class="${CARD_TITLE} text-lg">${value}</h3>
           </div>
@@ -62,11 +62,9 @@ export function aboutPage({ readme, stats }: GitHubProfile): Page {
         dots: 50,
         content: html`<p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">Dynamically rendered from my GitHub profile • Always up-to-date</p>
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="https://github.com/NoahJenkins" target="_blank" rel="noopener noreferrer" class="group">
-              <span class="${button('gold')}">
-                ${icon('github', 'mr-2 h-4 w-4')}
-                View on GitHub
-              </span>
+            <a href="https://github.com/NoahJenkins" target="_blank" rel="noopener noreferrer" class="${button('gold')}">
+              ${icon('github', 'mr-2 h-4 w-4')}
+              View on GitHub
             </a>
             <a href="${RESUME_URL}" target="_blank" rel="noopener noreferrer" class="${button('outline')}">
               ${icon('download', 'mr-2 h-4 w-4')}
@@ -118,9 +116,7 @@ export function aboutPage({ readme, stats }: GitHubProfile): Page {
               Let's build something amazing together!
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="mailto:noah@noahjenkins.com" class="inline-block">
-                <span class="${button('gold', 'lg')}">Get In Touch</span>
-              </a>
+              <a href="mailto:noah@noahjenkins.com" class="${button('gold', 'lg')}">Get In Touch</a>
               <a href="/projects" class="${button('outline', 'lg')}">View My Work</a>
             </div>
           </div>

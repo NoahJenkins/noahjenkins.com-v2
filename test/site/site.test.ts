@@ -139,9 +139,11 @@ describe('pages', () => {
       // The GitHub README on the About page brings its own heading.
       assert.equal(source.split('Profile README')[0]!.match(/<h1[ >]/g)?.length, 1, page)
       assert.equal(source.match(/<main[ >]/g)?.length, 1, page)
+      // Markup that a template turned into text by mistake.
+      assert.doesNotMatch(source, /\[object Object\]/, page)
       titles.add(/<title>([^<]+)/.exec(source)![1]!)
     }
-    assert.ok(titles.size >= html.size - 1, [...titles].join('\n'))
+    assert.equal(titles.size, html.size, [...titles].join('\n'))
   })
 
   it('link only to addresses that exist', async () => {

@@ -14,7 +14,6 @@ const PUBLIC = path.join(import.meta.dirname, '../public')
 const WEBP_QUALITY = 0.82
 
 function save(file: string, data: Buffer): void {
-  fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, data)
   console.log(`${path.relative(PUBLIC, file)}: ${Math.round(data.length / 1024)} KB`)
 }

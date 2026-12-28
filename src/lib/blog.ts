@@ -51,11 +51,11 @@ export function parsePost(slug: string, source: string): BlogPost {
 }
 
 /** Newest first. */
-export function getBlogPosts(directory = POSTS_DIRECTORY): BlogPost[] {
+export function getBlogPosts(): BlogPost[] {
   return fs
-    .readdirSync(directory)
+    .readdirSync(POSTS_DIRECTORY)
     .filter((file) => file.endsWith('.mdx'))
-    .map((file) => parsePost(path.basename(file, '.mdx'), fs.readFileSync(path.join(directory, file), 'utf8')))
+    .map((file) => parsePost(path.basename(file, '.mdx'), fs.readFileSync(path.join(POSTS_DIRECTORY, file), 'utf8')))
     .sort((a, b) => Date.parse(b.metadata.publishedAt) - Date.parse(a.metadata.publishedAt))
 }
 

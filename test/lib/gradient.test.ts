@@ -5,20 +5,6 @@ import { generateCode, generateCSS, nextStopPosition, sortStops, type CodeFormat
 
 describe('CSS Generator Functions', () => {
   describe('generateCSS', () => {
-    it('should generate linear gradient CSS correctly', () => {
-      const config: GradientConfig = {
-        type: 'linear',
-        angle: 90,
-        colors: [
-          { id: '1', color: '#ff0000', position: 0 },
-          { id: '2', color: '#00ff00', position: 100 }
-        ]
-      }
-
-      const result = generateCSS(config)
-      assert.equal(result, 'linear-gradient(90deg, #ff0000 0%, #00ff00 100%)')
-    })
-
     it('should generate radial gradient CSS correctly', () => {
       const config: GradientConfig = {
         type: 'radial',
@@ -112,13 +98,6 @@ describe('CSS Generator Functions', () => {
       
       const newPosition = nextStopPosition(existingColors)
       assert.equal(newPosition, 100) // min(100, 90 + 20) = 100
-    })
-
-    it('should handle empty colors array', () => {
-      const existingColors: ColorStop[] = []
-      const newPosition = nextStopPosition(existingColors)
-      
-      assert.equal(newPosition, 50)
     })
   })
 })

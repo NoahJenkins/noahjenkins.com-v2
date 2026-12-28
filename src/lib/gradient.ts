@@ -34,7 +34,6 @@ export function sortStops(colors: readonly ColorStop[]): ColorStop[] {
 }
 
 export function nextStopPosition(colors: readonly ColorStop[]): number {
-  if (colors.length === 0) return 50
   return Math.min(100, Math.max(...colors.map(({ position }) => position)) + 20)
 }
 
@@ -79,7 +78,5 @@ module.exports = {
 
 // Usage in HTML
 // <div class="bg-custom-gradient">Your content</div>`
-    default:
-      return ''
   }
 }

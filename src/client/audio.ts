@@ -95,7 +95,7 @@ function startPlayer(player: HTMLElement): void {
   }
 
   function showPlaying(): void {
-    const isPlaying = !audio.paused && !audio.ended
+    const isPlaying = !audio.paused
     playIcon!.classList.toggle('hidden', isPlaying)
     pauseIcon!.classList.toggle('hidden', !isPlaying)
     playButton.setAttribute('aria-label', isPlaying ? playLabel.replace('Play', 'Pause') : playLabel)
@@ -200,10 +200,6 @@ function startPlayer(player: HTMLElement): void {
     animate()
   })
   audio.addEventListener('pause', showPlaying)
-  audio.addEventListener('ended', () => {
-    showPlaying()
-    showTime()
-  })
   audio.addEventListener('error', () => {
     if (audio.hasAttribute('src')) fail(audio.error)
   })

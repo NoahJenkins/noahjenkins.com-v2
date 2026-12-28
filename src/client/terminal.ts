@@ -75,7 +75,7 @@ function drag(handle: HTMLElement, onStart: (event: PointerEvent) => (event: Poi
 }
 
 export function startTerminal(terminal: HTMLElement, options: { extraWelcome?: string; onClose: () => void }): void {
-  const find = <T extends HTMLElement>(name: string) => terminal.querySelector<T>(`[data-terminal-${name}]`)!
+  const find = (name: string) => terminal.querySelector<HTMLElement>(`[data-terminal-${name}]`)!
   const body = find('body')
   const output = find('output')
   const inputLine = find('line')
@@ -99,7 +99,7 @@ export function startTerminal(terminal: HTMLElement, options: { extraWelcome?: s
   }
 
   function run(command: string): void {
-    const { output: lines } = processor.processCommand(command)
+    const lines = processor.processCommand(command)
     historyIndex = -1
     if (lines.includes('CLEAR_TERMINAL')) {
       output.replaceChildren()

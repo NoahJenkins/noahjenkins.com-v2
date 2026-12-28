@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { CommandProcessor } from '../../src/lib/commands.ts'
 
-const answer = (input: string) => new CommandProcessor().processCommand(input).output
+const answer = (input: string) => new CommandProcessor().processCommand(input)
 
 /** A line that only this command's answer has. */
 const COMMANDS = {
