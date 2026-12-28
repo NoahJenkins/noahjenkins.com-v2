@@ -25,9 +25,6 @@ test.describe('Terminal Interface', () => {
     await page.locator('input[type="text"]').fill('help');
     await page.keyboard.press('Enter');
     
-    // Wait for command to complete
-    await page.waitForTimeout(1000);
-    
     // Check for help output
     await expect(page.getByText('Available commands:')).toBeVisible();
     await expect(page.getByText('help        - Show this help message')).toBeVisible();
@@ -42,8 +39,6 @@ test.describe('Terminal Interface', () => {
     await page.locator('input[type="text"]').fill('about');
     await page.keyboard.press('Enter');
     
-    await page.waitForTimeout(1000);
-    
     await expect(page.getByText('Noah Jenkins - Cloud Administrator, Full Stack Developer & Voice Actor')).toBeVisible();
     await expect(page.getByText('Always learning, always building, always creating.')).toBeVisible();
   });
@@ -53,8 +48,6 @@ test.describe('Terminal Interface', () => {
     
     await page.locator('input[type="text"]').fill('experience');
     await page.keyboard.press('Enter');
-    
-    await page.waitForTimeout(1000);
     
     await expect(page.getByText('Professional Experience:')).toBeVisible();
     await expect(page.getByText('🏢 Middleby, Cloud Engineer')).toBeVisible();
@@ -67,8 +60,6 @@ test.describe('Terminal Interface', () => {
     await page.locator('input[type="text"]').fill('skills');
     await page.keyboard.press('Enter');
     
-    await page.waitForTimeout(1000);
-    
     await expect(page.getByText('Technical Skills:')).toBeVisible();
     await expect(page.getByText('☁️  Cloud Platforms:')).toBeVisible();
     await expect(page.getByText('Azure: Azure Active Directory/Entra ID')).toBeVisible();
@@ -79,8 +70,6 @@ test.describe('Terminal Interface', () => {
     
     await page.locator('input[type="text"]').fill('whoami');
     await page.keyboard.press('Enter');
-    
-    await page.waitForTimeout(1000);
     
     // Use more specific selector within main content area
     await expect(page.locator('main').getByText('Noah Jenkins').first()).toBeVisible();
@@ -93,8 +82,6 @@ test.describe('Terminal Interface', () => {
     await page.locator('input[type="text"]').fill('ls');
     await page.keyboard.press('Enter');
     
-    await page.waitForTimeout(1000);
-    
     await expect(page.getByText('Available sections:')).toBeVisible();
     await expect(page.getByText('about.txt      experience.txt    skills.txt')).toBeVisible();
     await expect(page.getByText('Use "cat [filename]" to view contents')).toBeVisible();
@@ -106,8 +93,6 @@ test.describe('Terminal Interface', () => {
     await page.locator('input[type="text"]').fill('cat about.txt');
     await page.keyboard.press('Enter');
     
-    await page.waitForTimeout(1000);
-    
     await expect(page.getByText('Noah Jenkins - Cloud Administrator, Full Stack Developer & Voice Actor')).toBeVisible();
   });
 
@@ -116,8 +101,6 @@ test.describe('Terminal Interface', () => {
     
     await page.locator('input[type="text"]').fill('invalidcommand');
     await page.keyboard.press('Enter');
-    
-    await page.waitForTimeout(1000);
     
     await expect(page.getByText('Command not found: invalidcommand')).toBeVisible();
     await expect(page.getByText('Type \'help\' for available commands.')).toBeVisible();
@@ -129,7 +112,6 @@ test.describe('Terminal Interface', () => {
     // First, add some content
     await page.locator('input[type="text"]').fill('help');
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(1000);
     
     // Verify content exists
     await expect(page.getByText('Available commands:')).toBeVisible();
@@ -137,7 +119,6 @@ test.describe('Terminal Interface', () => {
     // Clear terminal
     await page.locator('input[type="text"]').fill('clear');
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(500);
     
     // Verify content is cleared (welcome message should be gone)
     await expect(page.getByText('Available commands:')).not.toBeVisible();
@@ -151,16 +132,13 @@ test.describe('Terminal Interface', () => {
     // Execute first command
     await input.fill('help');
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(2000); // Wait for typing animation
     
     // Execute second command
     await input.fill('about');
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(2000); // Wait for typing animation
     
-    // Ensure input is focused and ready
+    // Waits until the typing animation ends: the input is hidden until then
     await input.click();
-    await page.waitForTimeout(500);
     
     // Use up arrow to get previous command
     await page.keyboard.press('ArrowUp');
@@ -182,8 +160,7 @@ test.describe('Terminal Interface', () => {
     // Click close button (red circle)
     await page.locator('main .w-3.h-3.rounded-full.bg-red-500').click();
     
-    // Terminal should be hidden - wait a moment for animation
-    await page.waitForTimeout(500);
+    // Terminal should be hidden
     await expect(page.locator('main').getByText('noah@jenkins-terminal:~').first()).not.toBeVisible();
   });
 
@@ -213,7 +190,6 @@ test.describe('Terminal Interface', () => {
     // Test R2D2 easter egg
     await page.locator('input[type="text"]').fill('r2d2');
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(1000);
     
     await expect(page.getByText('*BEEP BOOP* R2-D2 reporting for duty!')).toBeVisible();
     await expect(page.getByText('May the Force be with you, young padawan.')).toBeVisible();
@@ -233,7 +209,6 @@ test.describe('Terminal Interface', () => {
     // Input should still work
     await page.locator('input[type="text"]').fill('help');
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(1000);
     
     await expect(page.getByText('Available commands:')).toBeVisible();
   });
@@ -252,7 +227,6 @@ test.describe('Terminal Interface', () => {
     // Enter key should submit commands
     await input.fill('help');
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(1000);
     
     await expect(page.getByText('Available commands:')).toBeVisible();
   });
