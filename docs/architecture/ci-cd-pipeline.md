@@ -173,19 +173,22 @@ This check is required by the branch protection on `main`.
 
 ### 6) Dependabot auto-merge and pr-repair
 
-`.github/workflows/dependabot-auto-merge.yml` reads Dependabot metadata (no checkout) and enables native squash auto-merge for patch, minor, GitHub Actions, and security updates. Other updates get the `needs-review` label. GitHub merges once the required checks pass.
+`.github/workflows/dependabot-auto-merge.yml` reads Dependabot metadata (no checkout) and enables native squash auto-merge for patch, minor, GitHub Actions, and security updates. Other updates get the `needs-review` label. GitHub merges once the required checks pass. This needs the repository setting **Allow auto-merge**; without it, the workflow cannot queue a merge.
 
 `.github/workflows/pr-repair.yml` is a thin caller of the shared `NoahJenkins/.github/pr-repair` action. It runs for failed CI on `dependabot/**` branches and finished CI on its `pr-repair/**` replacements, plus one daily sweep, and does nothing unless `PR_REPAIR_ENABLED=true`. See [pr-repair](../pr-repair.md). The earlier controller, OpenCode, and Copilot worker scripts were removed; ADRs 0010 and 0011 are superseded.
 
 ## Repository Security Settings
 
-- **Dependabot security updates** are enabled at the repository level so GitHub can open automated remediation PRs
+- **Dependabot security updates** are enabled at the repository level so GitHub can open automated remediation PRs. An alert closes by itself when `main` has the fix. Do not dismiss an alert to make it look fixed
 - **Code scanning** uses GitHub's CodeQL default setup
 - **Secret scanning** and **push protection** are enabled at the repository level
 - **GitHub Actions SHA pinning required** is enabled at the repository level
 
 ## Deployment Environments
 Ordinary CI in `.github/workflows/ci.yml` has no credential environment. `pr-repair` and `Dependency audit fix` use `dependabot-controller` (App private key) and `dependabot-dispatch` (inference key).
+
+Both environments accept deployments from the branch `main` only, have no tag rules, and do not let administrators bypass them. This keeps their keys away from workflow changes in a pull request. Do not copy the keys into repository or organization secrets, because every workflow could then read them.
+
 Vercel preview and production deployments are handled by the Git integration outside this workflow.
 
 ## Required Secrets / Environment Names

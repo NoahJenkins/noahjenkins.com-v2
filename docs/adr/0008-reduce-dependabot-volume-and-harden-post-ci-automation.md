@@ -77,5 +77,4 @@ If CI fails, a required job is missing, the pull request conflicts, state has ch
 
 ## Related context
 
-- [Dependabot Volume Reduction](../context/2026-08-24-dependabot-volume-reduction.md)
 - [CI/CD Pipeline](../architecture/ci-cd-pipeline.md)
