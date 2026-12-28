@@ -40,8 +40,36 @@ jobs:
       - name: Run unit tests
         run: node --run test
 
+  # The required check. It must always run, because GitHub treats a skipped
+  # required check as passed.
   playwright-tests:
     name: Playwright Tests
+    needs: playwright-browsers
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Check that the tests passed in every browser
+        env:
+          RESULT: ${{ needs.playwright-browsers.result }}
+        run: |
+          echo "Browser jobs: ${RESULT}"
+          [[ "$RESULT" == "success" ]]
+
+  playwright-browsers:
+    name: Playwright (${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every project in playwright.config.ts must be in one of these jobs.
+        include:
+          - browser: Chromium
+            projects: --project=chromium --project="Mobile Chrome"
+          - browser: Firefox
+            projects: --project=firefox
+          - browser: WebKit
+            projects: --project=webkit --project="Mobile Safari"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # ubuntu-latest is 26.04. install-deps for Firefox and WebKit apt-installs
@@ -195,13 +223,13 @@ jobs:
             -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
             -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
             "${image}" \
-            bash -c 'set -euo pipefail; mkdir -p "$HOME" /tmp/pw-bin; export PATH="/tmp/pw-bin:${NODE_HOME}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"; corepack enable --install-directory /tmp/pw-bin; pnpm test:ui'
+            bash -c 'set -euo pipefail; mkdir -p "$HOME" /tmp/pw-bin; export PATH="/tmp/pw-bin:${NODE_HOME}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"; corepack enable --install-directory /tmp/pw-bin; pnpm test:ui ${{ matrix.projects }}'
         
       - name: Upload Playwright report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: playwright-report/
           retention-days: 30
           if-no-files-found: ignore
@@ -210,7 +238,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: playwright-test-results
+          name: playwright-test-results-${{ matrix.browser }}
           path: test-results/
           retention-days: 30
           if-no-files-found: ignore

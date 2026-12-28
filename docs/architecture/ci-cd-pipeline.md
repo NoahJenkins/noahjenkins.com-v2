@@ -10,7 +10,8 @@ This repository uses two GitHub Actions workflows for validation:
   - `push` to `main`
   - `pull_request` targeting `main`
 - **Execution model**
-  - Four independent jobs run on `ubuntu-latest` in **CI**: `unit-tests`, `playwright-tests`, `typecheck`, `build`
+  - Independent jobs run on `ubuntu-latest` in **CI**: `unit-tests`, `typecheck`, `build`, and three `playwright-browsers` jobs (Chromium, Firefox, WebKit)
+  - `playwright-tests` is the required check for the browser jobs. It always runs, and fails unless all three passed
   - Workflow-level concurrency cancels in-progress runs for the same ref:
     - `group: ${{ github.workflow }}-${{ github.ref }}`
     - `cancel-in-progress: true`

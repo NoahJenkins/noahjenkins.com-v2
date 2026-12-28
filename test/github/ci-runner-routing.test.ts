@@ -24,14 +24,41 @@ describe('public repository CI runner policy', () => {
       const jobs = jobsNamed(name)
       assert.equal(jobs.length, 1)
       // GitHub treats a skipped required check as success, so nothing may skip it.
-      assert.equal(jobs[0].needs, undefined)
-      assert.equal(jobs[0].if, undefined)
+      assert.equal(jobs[0].if, jobs[0].needs === undefined ? undefined : '${{ always() }}')
     })
   }
 
-  test('every CI job is a required check', () => {
-    const names = Object.values(workflow.jobs).map((job: any) => job.name)
+  test('every CI job is a required check, or a required check fails with it', () => {
+    const { 'playwright-browsers': browsers, ...others } = workflow.jobs
+    const names = Object.values(others).map((job: any) => job.name)
     assert.deepEqual([...requiredChecks].sort(), [...names, 'Dependency Review'].sort())
+    assert.equal(browsers.if, undefined)
+    const required = workflow.jobs['playwright-tests']
+    assert.equal(required.needs, 'playwright-browsers')
+    const [step] = required.steps
+    assert.equal(step.env.RESULT, '${{ needs.playwright-browsers.result }}')
+    for (const result of ['success', 'failure', 'cancelled', 'skipped', '']) {
+      const { status } = spawnSync('bash', ['-e', '-c', step.run], { env: { ...process.env, RESULT: result } })
+      assert.equal(status === 0, result === 'success', result)
+    }
+  })
+
+  // The repair workflow reads the log of each failed check in this list. The log of
+  // "Playwright Tests" names no failed test, so the list has the browser jobs instead.
+  test('the repair policy waits for every check, and for each browser job', () => {
+    const policy = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../../.github/pr-repair.json'), 'utf8'))
+    const browsers = workflow.jobs['playwright-browsers'].strategy.matrix.include.map((entry: any) => `Playwright (${entry.browser})`)
+    const others = requiredChecks.filter((name) => name !== 'Playwright Tests')
+    assert.deepEqual([...policy.ci.requiredChecks].sort(), [...others, ...browsers].sort())
+  })
+
+  test('the browser jobs together run every Playwright project once', () => {
+    const config = fs.readFileSync(path.join(import.meta.dirname, '../../playwright.config.ts'), 'utf8')
+    const projects = [...config.matchAll(/^ {6}name: '(.+)'/gm)].map((match) => match[1])
+    const run = workflow.jobs['playwright-browsers'].strategy.matrix.include
+      .flatMap((entry: any) => [...entry.projects.matchAll(/--project=(?:"([^"]+)"|(\S+))/g)].map((match) => match[1] ?? match[2]))
+    assert.ok(projects.length > 0)
+    assert.deepEqual(run.sort(), projects.sort())
   })
 
   test('the checks run for every pull request activity and for pushes to main', () => {
@@ -50,7 +77,7 @@ describe('public repository CI runner policy', () => {
 
 describe('CI setup budget and browser-cache policy', () => {
   const limits: Record<string, number> = {
-    'unit-tests': 10, 'playwright-tests': 15, typecheck: 10, build: 15,
+    'unit-tests': 10, 'playwright-tests': 15, 'playwright-browsers': 15, typecheck: 10, build: 15,
   }
 
   for (const [name, limit] of Object.entries(limits)) {
@@ -83,7 +110,7 @@ describe('CI setup budget and browser-cache policy', () => {
     const lock = parseYaml(fs.readFileSync(path.join(import.meta.dirname, '../../pnpm-lock.yaml'), 'utf8'))
     const version = lock.importers['.'].devDependencies['@playwright/test'].version
     assert.match(version, /^\d+\.\d+\.\d+$/)
-    const job = workflow.jobs['playwright-tests']
+    const job = workflow.jobs['playwright-browsers']
     // Firefox and WebKit system libraries on ubuntu 26.04 are the GStreamer
     // and ffmpeg stack. The runner apt mirror stalls while fetching them, so
     // the tests run in the image that already contains that stack and the browsers.
@@ -125,7 +152,7 @@ printf '%s' "\${CURL_HTTP_CODE:-200}"
 `, { mode: 0o755 })
     fs.writeFileSync(path.join(cwd, 'pnpm-lock.yaml'), lockText)
     fs.writeFileSync(envFile, '')
-    const step = workflow.jobs['playwright-tests'].steps.find((item: any) => item.name === 'Resolve Playwright image')
+    const step = workflow.jobs['playwright-browsers'].steps.find((item: any) => item.name === 'Resolve Playwright image')
     const result = spawnSync('bash', ['-c', step.run], {
       cwd,
       env: {

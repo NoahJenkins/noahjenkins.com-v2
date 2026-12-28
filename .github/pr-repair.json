@@ -3,7 +3,9 @@
   "ci": {
     "requiredChecks": [
       "Unit Tests",
-      "Playwright Tests",
+      "Playwright (Chromium)",
+      "Playwright (Firefox)",
+      "Playwright (WebKit)",
       "TypeScript Check",
       "Build Check",
       "Dependency Review"
