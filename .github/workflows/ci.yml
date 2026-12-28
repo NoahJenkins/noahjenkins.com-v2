@@ -55,6 +55,10 @@ jobs:
     # --user 1001 matches the hosted runner's workspace owner, and --shm-size
     # keeps Chromium from crashing on Docker's 64 MB /dev/shm. The host install
     # skips the browser download; the binaries stay in the image.
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
     
@@ -136,7 +140,33 @@ jobs:
         timeout-minutes: 5
         run: pnpm install --frozen-lockfile --prefer-offline
 
+      # A merge usually lands the exact files that its pull request tested. Then
+      # the result is known. Any doubt or API error runs the tests.
+      - name: Look for a passed run of the same files
+        id: tested
+        if: github.event_name == 'push'
+        timeout-minutes: 1
+        # A timeout must not stop the tests below.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          tree() { gh api "repos/${REPO}/git/commits/$1" --jq .tree.sha; }
+          head=$(gh api "repos/${REPO}/commits/${SHA}/pulls" --jq 'map(select(.merge_commit_sha == env.SHA))[0].head.sha // empty') || exit 0
+          [[ -n "$head" ]] || exit 0
+          merged_tree=$(tree "$SHA") && head_tree=$(tree "$head") || exit 0
+          [[ -n "$merged_tree" && "$merged_tree" == "$head_tree" ]] || exit 0
+          passed=$(gh api "repos/${REPO}/commits/${head}/check-runs?check_name=Playwright%20Tests&filter=latest" --jq '[.check_runs[] | select(.app.slug == "github-actions")] | length > 0 and all(.conclusion == "success")') || exit 0
+          if [[ "$passed" == "true" ]]; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+            echo "Playwright Tests passed for the same files in ${head}. Not running them again."
+          fi
+
       - name: Run Playwright tests
+        if: steps.tested.outputs.passed != 'true'
         run: |
           set -euo pipefail
           version="${PLAYWRIGHT_VERSION:-}"
