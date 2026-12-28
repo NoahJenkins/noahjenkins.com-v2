@@ -216,6 +216,15 @@ describe('pages', () => {
       assert.equal(data.headline, metadata.title)
       assert.equal(data.url, `https://noahjenkins.com/blog/${slug}`)
     }
+    const card = fs.readFileSync(path.join(output, 'static/og/default.png'))
+    const size = { width: card.readUInt32BE(16), height: card.readUInt32BE(20) }
+    for (const [page, source] of html) {
+      if (posts.some(({ slug }) => page === `/blog/${slug}`)) continue
+      assert.ok(source.includes('<meta property="og:image" content="https://noahjenkins.com/og/default.png">'), page)
+      for (const [side, pixels] of Object.entries(size)) {
+        assert.ok(source.includes(`<meta property="og:image:${side}" content="${pixels}">`), page)
+      }
+    }
     for (const [page, source] of html) {
       if (page === '/' || page === '/not-a-page') continue
       assert.ok(source.includes(`<meta property="og:url" content="https://noahjenkins.com${page}">`), page)

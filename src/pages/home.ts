@@ -4,7 +4,7 @@ import { html, raw } from '../lib/html.ts'
 import type { Page } from '../lib/page.ts'
 import { RESUME_URL } from '../lib/site.ts'
 
-const HEADLINE = 'Cloud Engineer • Web Developer • Voice Actor'
+export const HEADLINE = 'Cloud Engineer • Web Developer • Voice Actor'
 
 /** Runs in the browser. The headline is complete in the HTML, and this types it again. */
 function typeHeadline(): void {
