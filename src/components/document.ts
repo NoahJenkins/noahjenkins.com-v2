@@ -98,7 +98,7 @@ export function renderDocument(page: Page, assets: Assets): string {
         ${PREFETCH}
         ${assets.analytics && analytics(page)}
       </head>
-      <body class="antialiased min-h-screen w-full m-0 p-0 bg-black">
+      <body class="antialiased">
         <div class="min-h-screen flex flex-col">
           ${navbar(page.path)}
           <main class="flex-1">

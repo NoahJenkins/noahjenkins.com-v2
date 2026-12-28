@@ -137,7 +137,7 @@ export function blogPostPage(post: BlogPost): Page {
       </section>
       <section class="py-16 px-4">
         <div class="max-w-4xl mx-auto">
-          <article class="prose max-w-none">${renderMarkdown(post.content)}</article>
+          <article class="prose">${renderMarkdown(post.content)}</article>
           <div class="mt-16 pt-8 border-t border-gray-800">
             <a href="/blog" class="inline-flex items-center space-x-2 text-[#fecb3e] hover:text-[#ffb43f] transition-colors duration-300">
               <span>←</span>

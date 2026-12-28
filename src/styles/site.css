@@ -69,8 +69,6 @@
 html,
 body {
   min-width: 360px;
-  /* Wins over the bg-* classes: the browser's color scheme sets the page color. */
-  background: transparent;
 }
 /* The site is dark only, whatever theme the visitor's system uses. */
 html {
@@ -126,9 +124,6 @@ html {
 .prose code span,
 .prose strong {
   font-weight: var(--font-weight-medium);
-}
-.prose img {
-  margin: 0;
 }
 .prose p {
   margin-block: calc(var(--spacing) * 4);

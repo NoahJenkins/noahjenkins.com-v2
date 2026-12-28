@@ -101,7 +101,7 @@ export function aboutPage({ readme, stats }: GitHubProfile): Page {
           </div>
           <div ${reveal(0.2)}>
             <div class="bg-black/50 rounded-lg p-8 border border-gray-800 backdrop-blur-sm">
-              <div class="prose max-w-none">${renderReadme(readme)}</div>
+              <div class="prose">${renderReadme(readme)}</div>
             </div>
           </div>
         </div>

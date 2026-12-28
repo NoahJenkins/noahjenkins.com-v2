@@ -97,7 +97,7 @@ export function homePage(): Page {
             )}
           </div>
         </div>
-        <div class="enter [--enter-from:none] [animation-duration:1s] [animation-delay:1s] absolute bottom-8 left-1/2 transform -translate-x-1/2">
+        <div class="enter [--enter-from:none] [animation-duration:1s] [animation-delay:1s] absolute bottom-8 left-1/2 -translate-x-1/2">
           <div class="bob [--bob:10px] w-6 h-10 border-2 border-white/30 rounded-full flex justify-center">
             <div class="bob [--bob:12px] w-1 h-3 bg-gradient-to-b from-[#fecb3e] to-[#ffb43f] rounded-full mt-2"></div>
           </div>
