@@ -5,8 +5,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 2 : 0,
-  // One per core on the hosted runner, which runs nothing else.
-  workers: process.env['CI'] ? '100%' : '50%',
+  // Half of the cores. With one worker per core, tests that depend on timing fail now and then.
+  workers: '50%',
   reporter: 'html',
   use: {
     baseURL: 'http://localhost:3000',
