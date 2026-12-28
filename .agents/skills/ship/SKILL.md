@@ -16,25 +16,35 @@ Nobody watches the thread. Do not stop between steps.
    does the goal.
 2. **Prove it.** See "Proof".
 3. **File the PR.** See "Pull request".
-4. **Queue the merge.** In `auto-merge` mode, queue a squash merge. GitHub
-   merges when the required checks pass. In T3 Code, call `pull_request_merge`
-   with `auto: true` and `method: "squash"`, not `gh`: T3 Code does not wake
-   you for a merge that you queued with `gh`. Elsewhere, run
-   `gh pr merge <n> --auto --squash`. Never use `--admin` or another bypass.
-   In `stop at ready` mode, do not queue a merge.
+4. **Ask Codex.** Comment `@codex review` on the PR, and again after every
+   push. Nothing else starts Codex in this repository.
 5. **Watch.** In T3 Code, call `watch_pull_request` and end the turn. In
    `auto-merge` mode, pass `until: "merged"`. It wakes you when checks fail or
    pass, on reviews, comments, and conflicts, and when the PR merges.
-   Elsewhere, run `gh pr checks <n> --required --watch`, then read new reviews
-   and comments. Never write your own polling loop.
+   Elsewhere, run `gh pr checks <n> --watch`, then read Codex's result and new
+   reviews and comments. Never write your own polling loop.
 6. **Fix.** On each wake, handle the news (see "Findings"). Get proof for each
    fix before you push. If `gh pr view <n> --json mergeStateStatus` shows
-   `BEHIND`, run `gh pr update-branch <n>`.
-7. **Finish.** The work is done when the PR is merged. In `stop at ready`
-   mode, it is done when the required checks pass and no finding is open.
-   Call `unwatch_pull_request` before you stop for any other reason. Report
-   the PR link, the merge commit or ready state, the proof, and each decision
-   you made.
+   `BEHIND`, run `gh pr update-branch <n>`. That is a push too, so go back to
+   step 4.
+7. **Merge.** Do not merge or queue a merge until both are true for the PR's
+   current head commit:
+   - Codex is clean: the state line at the top of its summary comment shows
+     `"status":"completed"`, `"has_any_findings":false`, and that commit as
+     `commit_sha`. A result for an older commit does not count.
+   - Every check passed. That includes Vercel, which is not a required check,
+     on branches that get a preview (see `AGENTS.md`).
+
+   Then, in `auto-merge` mode, squash-merge that head. In T3 Code, call
+   `pull_request_merge` with `method: "squash"` and `expectedHeadSha`, not
+   `gh`: T3 Code does not wake you for a merge that you made with `gh`.
+   Elsewhere, run `gh pr merge <n> --squash --match-head-commit <sha>`. Never
+   use `--admin` or another bypass. In `stop at ready` mode, do not merge.
+8. **Finish.** The work is done when the PR is merged. In `stop at ready`
+   mode, it is done when both conditions in step 7 are true and no finding is
+   open. Call `unwatch_pull_request` before you stop for any other reason.
+   Report the PR link, the merge commit or ready state, the proof, and each
+   decision you made.
 
 ## Proof
 
@@ -68,7 +78,7 @@ thread and every comment without a reply, whatever its age.
   that removes or narrows code.
 - Decline the rest in a reply with a one-line reason: other paths, rare cases,
   extra tests or guards, small performance costs. List them as follow-ups in
-  the report.
+  the report. If you declined a Codex finding, comment `@codex review` again.
 - For a failed check, find if the code or the infrastructure caused it. Rerun
   an infrastructure failure one time with `gh run rerun <id> --failed`.
 - Start each comment that you post with `> 🤖 <model>, for Noah` on its own
@@ -83,11 +93,11 @@ Ask only when you cannot continue alone:
 - The next step is outside this task: deleting data, changing repository
   settings or secrets, touching systems outside the repository, closing a PR,
   or force-pushing a branch that you did not create.
+- Codex fails, does not answer, or repeats a finding that you declined.
 - The PR gets the `needs-human` label, or the same check fails after two fixes.
 
 Use the question tool (`AskUserQuestion` in Claude Code, `request_user_input`
 in Codex). Include the PR link, the blocker, and the options, with your
-recommendation first. If there is no question tool or no answer, run
-`gh pr merge <n> --disable-auto`, leave the PR open, and start the final
-message with the question. Decide all other things yourself, and list them in
-the report.
+recommendation first. If there is no question tool or no answer, leave the PR
+open and start the final message with the question. Decide all other things
+yourself, and list them in the report.
