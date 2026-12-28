@@ -28,3 +28,8 @@ general instruction to stop at a local change.
 
 A merge to `main` deploys the site to production on Vercel. This mode permits
 that deploy.
+
+Branches named `ci/**` and `dependabot/**` get no Vercel preview, so their
+pull requests have no Vercel check. Do not wait for one: CI still builds and
+tests them. On every other branch, the Vercel check must pass before a merge.
+Use a `ci/` branch only when the change cannot alter the built site.

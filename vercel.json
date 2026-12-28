@@ -2,5 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "node --disable-warning=ExperimentalWarning scripts/build.ts"
+  "buildCommand": "node --disable-warning=ExperimentalWarning scripts/build.ts",
+  "git": {
+    "deploymentEnabled": {
+      "ci/**": false,
+      "dependabot/**": false
+    }
+  }
 }

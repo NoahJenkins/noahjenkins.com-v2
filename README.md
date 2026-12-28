@@ -76,7 +76,7 @@ Posts support headings, paragraphs, flat lists, block quotes, code, bold, italic
 
 ## Deployment
 
-Vercel builds a preview for each pull request and deploys `main` to production. `vercel.json` has the settings. The checks are described in [CI/CD pipeline](docs/architecture/ci-cd-pipeline.md).
+Vercel builds a preview for each pull request, except on `ci/**` and `dependabot/**` branches, and deploys `main` to production. `vercel.json` has the settings. The checks are described in [CI/CD pipeline](docs/architecture/ci-cd-pipeline.md).
 
 ## Documentation
 
