@@ -7,22 +7,18 @@
 @layer defaults {
   *, ::before, ::after, ::backdrop {
     --enter-from: initial;
-    --tw-backdrop-blur: initial;
     --tw-border-style: solid;
     --tw-duration: initial;
     --tw-gradient-from: #0000;
     --tw-gradient-position: initial;
     --tw-gradient-stops: initial;
     --tw-gradient-to: #0000;
-    --tw-gradient-via: #0000;
     --tw-gradient-via-stops: initial;
     --tw-leading: initial;
     --tw-ring-color: initial;
     --tw-ring-offset-shadow: 0 0 #0000;
     --tw-ring-offset-width: 0px;
     --tw-ring-shadow: 0 0 #0000;
-    --tw-scale-x: 1;
-    --tw-scale-y: 1;
     --tw-scrollbar-thumb: #0000;
     --tw-scrollbar-track: #0000;
     --tw-shadow: 0 0 #0000;

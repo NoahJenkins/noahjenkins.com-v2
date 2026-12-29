@@ -4,7 +4,7 @@ import type { Page } from './page.ts'
 /** The part of Vercel's Build Output configuration that this site uses. scripts/serve.ts reads it too. */
 export interface Route {
   src?: string
-  handle?: 'filesystem' | 'error'
+  handle?: 'filesystem'
   dest?: string
   status?: number
   headers?: Record<string, string>
@@ -15,7 +15,7 @@ export interface Route {
 export interface OutputConfig {
   version: 3
   routes: Route[]
-  overrides: Record<string, { path?: string; contentType?: string }>
+  overrides: Record<string, { path: string; contentType: string }>
 }
 
 const FOREVER = 'public, max-age=31536000, immutable'

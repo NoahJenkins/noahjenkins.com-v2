@@ -18,15 +18,11 @@ const PORT = Number(process.env['PORT'] ?? 3000)
 
 const TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
-  '.ico': 'image/x-icon',
-  '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.js': 'text/javascript; charset=utf-8',
   '.m4a': 'audio/mp4',
   '.mp3': 'audio/mpeg',
-  '.pdf': 'application/pdf',
   '.png': 'image/png',
-  '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
   '.webp': 'image/webp',
   '.xml': 'application/xml',
@@ -41,7 +37,7 @@ function findFile(pathname: string, { overrides }: OutputConfig): Found | undefi
   const name = pathname.slice(1)
   if (name === 'about') return { file: path.join(OUTPUT, 'functions/about.prerender-fallback.html'), type: TYPES['.html']! }
   const renamed = Object.entries(overrides).find(([, override]) => override.path === name)
-  if (renamed) return { file: path.join(STATIC, renamed[0]), type: renamed[1].contentType! }
+  if (renamed) return { file: path.join(STATIC, renamed[0]), type: renamed[1].contentType }
   if (name in overrides) return undefined
   const file = path.join(STATIC, name || 'index.html')
   const isInside = file.startsWith(STATIC + path.sep)
@@ -102,7 +98,7 @@ const server = http.createServer((request, response) => {
       headers['Content-Range'] = `bytes ${start}-${end}/${body.length}`
       body = body.subarray(start, end + 1)
       status = 206
-    } else if (/^text|xml|svg/.test(found.type) && /\bgzip\b/.test(String(request.headers['accept-encoding']))) {
+    } else if (/^text|xml/.test(found.type) && /\bgzip\b/.test(String(request.headers['accept-encoding']))) {
       body = gzipSync(body)
       headers['Content-Encoding'] = 'gzip'
     }

@@ -47,7 +47,6 @@ Adopt option 3.
 
 ## Related documents
 
-- [Automation gap investigation](../context/2026-10-13-dependabot-automation-gap-investigation.md)
 - [CI/CD pipeline](../architecture/ci-cd-pipeline.md)
 - [ADR 0008](./0008-reduce-dependabot-volume-and-harden-post-ci-automation.md)
 

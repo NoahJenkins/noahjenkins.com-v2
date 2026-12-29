@@ -147,21 +147,19 @@ export function voicesPage(): Page {
         <div class="max-w-4xl mx-auto">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div ${reveal()}>
-              <div>
-                <h2 class="text-3xl font-bold mb-6 text-white">Professional Home Studio</h2>
-                <p class="text-gray-300 mb-6 leading-relaxed">
-                  My dedicated home studio is equipped with broadcast-quality equipment and
-                  professional acoustic treatment, ensuring every recording meets industry standards
-                  for clarity, consistency, and audio fidelity.
-                </p>
-                <div class="space-y-3">
-                  ${EQUIPMENT.map(
-                    (item, index) => html`<div class="enter [--enter-from:translateX(-20px)] [animation-duration:0.5s] flex items-center space-x-3" ${delay(index * 0.1)}>
-                      <div class="w-2 h-2 bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] rounded-full"></div>
-                      <span class="text-gray-300">${item}</span>
-                    </div>`,
-                  )}
-                </div>
+              <h2 class="text-3xl font-bold mb-6 text-white">Professional Home Studio</h2>
+              <p class="text-gray-300 mb-6 leading-relaxed">
+                My dedicated home studio is equipped with broadcast-quality equipment and
+                professional acoustic treatment, ensuring every recording meets industry standards
+                for clarity, consistency, and audio fidelity.
+              </p>
+              <div class="space-y-3">
+                ${EQUIPMENT.map(
+                  (item, index) => html`<div class="enter [--enter-from:translateX(-20px)] [animation-duration:0.5s] flex items-center space-x-3" ${delay(index * 0.1)}>
+                    <div class="w-2 h-2 bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] rounded-full"></div>
+                    <span class="text-gray-300">${item}</span>
+                  </div>`,
+                )}
               </div>
             </div>
             <div ${reveal(0.3)}>

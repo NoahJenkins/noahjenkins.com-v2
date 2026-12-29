@@ -131,6 +131,10 @@ describe('routes', () => {
   })
 })
 
+/** What a page loads from other sites, apart from images. */
+const outsideAddresses = (source: string) =>
+  [...source.matchAll(/<(?:script|link|iframe)[^>]+(?:src|href)="((?:https?:)?\/\/(?!noahjenkins\.com)[^"]*)/g)].map(([, address]) => address)
+
 describe('pages', () => {
   it('have one title and one main heading', () => {
     const titles = new Set<string>()
@@ -139,16 +143,19 @@ describe('pages', () => {
       // The GitHub README on the About page brings its own heading.
       assert.equal(source.split('Profile README')[0]!.match(/<h1[ >]/g)?.length, 1, page)
       assert.equal(source.match(/<main[ >]/g)?.length, 1, page)
+      // Markup that a template turned into text by mistake.
+      assert.doesNotMatch(source, /\[object Object\]/, page)
       titles.add(/<title>([^<]+)/.exec(source)![1]!)
     }
-    assert.ok(titles.size >= html.size - 1, [...titles].join('\n'))
+    assert.equal(titles.size, html.size, [...titles].join('\n'))
   })
 
   it('link only to addresses that exist', async () => {
     const targets = new Map<string, string>()
+    const idsOf = (source: string) => [...source.matchAll(/ id="([^"]*)"/g)].map(([, id]) => id)
     for (const [page, source] of html) {
-      const ids = new Set([...source.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id))
-      assert.equal(ids.size, source.match(/ id="/g)?.length ?? 0, `${page} repeats an id`)
+      const ids = new Set(idsOf(source))
+      assert.equal(ids.size, idsOf(source).length, `${page} repeats an id`)
       for (const [, target] of source.matchAll(/ (?:href|src|data-player)="((?:\/|#)[^"]*)"/g)) {
         if (target!.startsWith('#')) assert.ok(ids.has(target!.slice(1)), `${page} links to ${target}`)
         else targets.set(target!, page)
@@ -157,7 +164,12 @@ describe('pages', () => {
         for (const entry of set!.split(', ')) targets.set(entry.split(' ')[0]!, page)
       }
     }
-    for (const [target, page] of targets) assert.equal((await get(target)).status, 200, `${target} on ${page}`)
+    for (const [target, page] of targets) {
+      const response = await get(target)
+      assert.equal(response.status, 200, `${target} on ${page}`)
+      const id = target.split('#')[1]
+      if (id) assert.ok(idsOf(await response.text()).includes(id), `${target} on ${page}`)
+    }
   })
 
   it('have no button that a script cannot find', () => {
@@ -180,14 +192,17 @@ describe('pages', () => {
       for (const [, names] of source.matchAll(/ class="([^"$]*)"/g)) {
         for (const name of names!.split(/\s+/)) if (name && !styled.has(name)) missing.add(name)
       }
+      // Classes that scripts set themselves, with both sides of a condition.
+      for (const [, , names] of source.matchAll(/(?:element\('\w+', |\.className = )(['`])(.*?)\1/g)) {
+        const all = names!.replace(/\$\{\w+ \? '([^']*)' : '([^']*)'\}/g, '$1 $2')
+        for (const name of all.split(/\s+/)) if (name && !styled.has(name)) missing.add(name)
+      }
     }
     assert.deepEqual([...missing], [])
   })
 
-  it('load nothing from other sites, except the README images', () => {
-    for (const [page, source] of html) {
-      assert.doesNotMatch(source, /<(script|link|iframe)[^>]+(?:src|href)="(?:https?:)?\/\/(?!noahjenkins\.com)/, page)
-    }
+  it('load no script, style or frame from other sites', () => {
+    for (const [page, source] of html) assert.deepEqual(outsideAddresses(source), [], page)
   })
 
   it('carry the addresses and data that search engines and previews read', () => {
@@ -201,6 +216,15 @@ describe('pages', () => {
       assert.equal(data.headline, metadata.title)
       assert.equal(data.url, `https://noahjenkins.com/blog/${slug}`)
     }
+    const card = fs.readFileSync(path.join(output, 'static/og/default.png'))
+    const size = { width: card.readUInt32BE(16), height: card.readUInt32BE(20) }
+    for (const [page, source] of html) {
+      if (posts.some(({ slug }) => page === `/blog/${slug}`)) continue
+      assert.ok(source.includes('<meta property="og:image" content="https://noahjenkins.com/og/default.png">'), page)
+      for (const [side, pixels] of Object.entries(size)) {
+        assert.ok(source.includes(`<meta property="og:image:${side}" content="${pixels}">`), page)
+      }
+    }
     for (const [page, source] of html) {
       if (page === '/' || page === '/not-a-page') continue
       assert.ok(source.includes(`<meta property="og:url" content="https://noahjenkins.com${page}">`), page)
@@ -210,7 +234,7 @@ describe('pages', () => {
     assert.match(html.get('/not-a-page')!, /<meta name="robots" content="noindex/)
   })
 
-  it('ask for the analytics scripts only on Vercel', () => {
+  it('ask for the analytics scripts only on Vercel, and there for no others', () => {
     assert.doesNotMatch(html.get('/')!, /_vercel\//)
     const directory = path.join(output, 'on-vercel')
     const build = runBuild(directory, { VERCEL: '1' })
@@ -219,6 +243,7 @@ describe('pages', () => {
       const source = fs.readFileSync(path.join(directory, file), 'utf8')
       assert.match(source, /src="\/_vercel\/insights\/script\.js"/, file)
       assert.match(source, /src="\/_vercel\/speed-insights\/script\.js"/, file)
+      assert.deepEqual(outsideAddresses(source), ['https://tracker.metricool.com/resources/be.js'], file)
     }
   })
 })

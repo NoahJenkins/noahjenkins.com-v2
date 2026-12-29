@@ -202,9 +202,7 @@ function creditCard(credit: ActingCredit, index: number): Raw {
       <div class="${CARD_HEADER}">
         <div class="flex items-start justify-between mb-4">
           <div class="${GOLD_TILE}">${icon('mic', 'h-6 w-6 text-black')}</div>
-          <div class="flex items-center space-x-1">
-            <div class="text-xs font-medium ${color}">${credit.type}</div>
-          </div>
+          <div class="text-xs font-medium ${color}">${credit.type}</div>
         </div>
         <h3 class="${CARD_TITLE} text-lg">${credit.project}</h3>
         <p class="text-sm text-gray-400">${credit.studio}</p>

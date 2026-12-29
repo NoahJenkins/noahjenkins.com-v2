@@ -4,7 +4,7 @@ import { html, raw } from '../lib/html.ts'
 import type { Page } from '../lib/page.ts'
 import { RESUME_URL } from '../lib/site.ts'
 
-const HEADLINE = 'Cloud Engineer • Web Developer • Voice Actor'
+export const HEADLINE = 'Cloud Engineer • Web Developer • Voice Actor'
 
 /** Runs in the browser. The headline is complete in the HTML, and this types it again. */
 function typeHeadline(): void {
@@ -66,9 +66,6 @@ export function homePage(): Page {
       <section class="relative min-h-screen flex items-center justify-center px-4">
         <div class="enter [--enter-from:none] [animation-duration:1s] overflow-hidden absolute inset-0">
           <div class="sweep absolute inset-0 bg-gradient-to-r from-[#fecb3e] via-[#ffb43f] to-[#fecb3e] opacity-20"></div>
-          <div class="relative z-10">
-            <div class="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-black/80"></div>
-          </div>
         </div>
         <div class="relative z-20 text-center max-w-4xl mx-auto">
           <div class="enter mb-8">
@@ -96,12 +93,11 @@ export function homePage(): Page {
             ${SOCIAL_LINKS.map(
               ({ name, href, label }) => html`<a href="${href}" target="_blank" rel="noopener noreferrer" class="p-3 rounded-full bg-white/10 hover:bg-gradient-to-r hover:from-[#fecb3e] hover:to-[#ffb43f] transition-all duration-300 hover:scale-110 active:scale-90 group" aria-label="${label}">
                 ${icon(name, 'h-6 w-6 group-hover:text-black transition-colors')}
-                <span class="sr-only">${label}</span>
               </a>`,
             )}
           </div>
         </div>
-        <div class="enter [--enter-from:none] [animation-duration:1s] [animation-delay:1s] absolute bottom-8 left-1/2 transform -translate-x-1/2">
+        <div class="enter [--enter-from:none] [animation-duration:1s] [animation-delay:1s] absolute bottom-8 left-1/2 -translate-x-1/2">
           <div class="bob [--bob:10px] w-6 h-10 border-2 border-white/30 rounded-full flex justify-center">
             <div class="bob [--bob:12px] w-1 h-3 bg-gradient-to-b from-[#fecb3e] to-[#ffb43f] rounded-full mt-2"></div>
           </div>

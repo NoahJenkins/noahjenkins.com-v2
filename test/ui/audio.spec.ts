@@ -66,11 +66,17 @@ test.describe('Playback', { tag: '@engines' }, () => {
 });
 
 test('says so when the audio cannot be loaded, and can try again', { tag: '@engines' }, async ({ page }) => {
-  await page.route('**/assets/audio/*', (route) => route.fulfill({ status: 404, body: '' }));
+  let requests = 0;
+  await page.route('**/assets/audio/*', (route) => {
+    requests++;
+    return route.fulfill({ status: 404, body: '' });
+  });
   await page.goto('/voices');
   await player(page).getByRole('button', { name: 'Play Commercial Voice Demo' }).click();
   await expect(player(page).getByText('Unable to load audio')).toBeVisible();
   await expect(player(page).locator('[data-loading]')).toBeHidden();
+  const first = requests;
   await player(page).getByRole('button', { name: 'Play Commercial Voice Demo' }).click();
+  await expect.poll(() => requests).toBeGreaterThan(first);
   await expect(player(page).getByText('Unable to load audio')).toBeVisible();
 });

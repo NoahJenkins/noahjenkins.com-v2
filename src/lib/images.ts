@@ -26,5 +26,5 @@ export function heroImage(source: string): Raw {
 }
 
 export function postImage(source: string, alt: string): Raw {
-  return html`<img ${sources(source, `(min-width: ${IMAGES[source]?.width}px) ${IMAGES[source]?.width}px, 100vw`)} alt="${alt}" loading="lazy" decoding="async" class="rounded-lg border border-gray-800 shadow-xl my-8 max-w-full h-auto">`
+  return html`<img ${sources(source, `(min-width: ${IMAGES[source]?.width}px) ${IMAGES[source]?.width}px, 100vw`)} alt="${alt}" loading="lazy" decoding="async" class="rounded-lg border border-gray-800 shadow-xl">`
 }

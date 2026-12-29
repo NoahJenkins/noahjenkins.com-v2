@@ -29,39 +29,30 @@ jobs:
       # alert-lookup stays off. That lookup needs a PAT or App token that can
       # read vulnerability alerts; a 403 fails metadata for every update.
       # Security updates are recognized from the groups in dependabot.yml
-      # (npm-security, github-actions-security). GHSA outputs are still honored
-      # when metadata provides them.
+      # (npm-security, github-actions-security).
       - name: Enable auto-merge for patch, minor, Actions, and security updates
-        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
           ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
           DEPENDENCY_GROUP: ${{ steps.meta.outputs.dependency-group }}
-          GHSA_ID: ${{ steps.meta.outputs.ghsa-id }}
-          ALERT_STATE: ${{ steps.meta.outputs.alert-state }}
         run: |
           set -euo pipefail
           update_type="${UPDATE_TYPE:-}"
           ecosystem="${ECOSYSTEM:-}"
           group="${DEPENDENCY_GROUP:-}"
-          ghsa="${GHSA_ID:-}"
-          alert_state="${ALERT_STATE:-}"
           pr_url="${PR_URL:?}"
           merge=false
           case "$update_type" in
             version-update:semver-patch|version-update:semver-minor) merge=true ;;
           esac
           case "$ecosystem" in
-            github_actions|github-actions) merge=true ;;
+            github_actions) merge=true ;;
           esac
           case "$group" in
             npm-security|github-actions-security) merge=true ;;
           esac
-          if printf '%s' "$ghsa" | grep -q 'GHSA-' && printf '%s' "$alert_state" | grep -Eq '(^|,)[[:space:]]*(OPEN|FIXED)[[:space:]]*(,|$)'; then
-            merge=true
-          fi
           if [ "$merge" = true ]; then
             echo "Enabling squash auto-merge (${update_type:-unknown}; ${ecosystem:-unknown}; ${group:-none})."
             if ! gh pr merge --auto --squash "$pr_url"; then

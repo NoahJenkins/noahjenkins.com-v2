@@ -1,9 +1,3 @@
-export interface CommandOutput {
-  command: string
-  output: string[]
-  timestamp: Date
-}
-
 export class CommandProcessor {
   private readonly commands: Record<string, () => string[]> = {
     help: this.help.bind(this),
@@ -24,38 +18,12 @@ export class CommandProcessor {
     secrets: this.secrets.bind(this),
   }
 
-  processCommand(input: string): CommandOutput {
+  processCommand(input: string): string[] {
     const [command = '', file] = input.trim().toLowerCase().split(/\s+/)
-    
-    if (command === '') {
-      return {
-        command: input,
-        output: [],
-        timestamp: new Date()
-      }
-    }
-
-    if (command === 'cat') {
-      return {
-        command: input,
-        output: file === undefined ? ['cat: missing file name', 'Example: cat about.txt'] : this.catFile(file),
-        timestamp: new Date()
-      }
-    }
-
-    if (Object.hasOwn(this.commands, command)) {
-      return {
-        command: input,
-        output: this.commands[command]!(),
-        timestamp: new Date()
-      }
-    }
-
-    return {
-      command: input,
-      output: [`Command not found: ${command}`, `Type 'help' for available commands.`],
-      timestamp: new Date()
-    }
+    if (command === '') return []
+    if (command === 'cat') return file === undefined ? ['cat: missing file name', 'Example: cat about.txt'] : this.catFile(file)
+    if (Object.hasOwn(this.commands, command)) return this.commands[command]!()
+    return [`Command not found: ${command}`, `Type 'help' for available commands.`]
   }
 
   private help(): string[] {

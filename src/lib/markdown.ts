@@ -8,10 +8,10 @@ import { postImage } from './images.ts'
  * never publishes with broken formatting.
  */
 const HEADINGS: Readonly<Record<number, string>> = {
-  1: 'text-3xl font-bold text-white mt-8 mb-4',
-  2: 'text-2xl font-semibold text-white mt-8 mb-4 border-b border-gray-800 pb-2',
-  3: 'text-xl font-semibold text-[#fecb3e] mt-6 mb-3',
-  4: 'text-lg font-semibold text-white mt-6 mb-3',
+  1: 'text-white',
+  2: 'text-white border-b border-gray-800 pb-2',
+  3: 'text-[#fecb3e]',
+  4: 'text-white',
   5: 'text-base font-semibold text-white mt-4 mb-2',
   6: 'text-sm font-semibold text-gray-300 mt-4 mb-2',
 }
@@ -30,14 +30,12 @@ const UNSUPPORTED: readonly (readonly [RegExp, string])[] = [
   [/~~/, 'strikethrough'],
 ]
 
-const LINK = 'text-[#fecb3e] hover:text-[#ffb43f] transition-colors duration-300'
-const UNDERLINE = 'underline decoration-[#fecb3e]/50 hover:decoration-[#fecb3e]'
+const LINK = 'text-[#fecb3e] hover:text-[#ffb43f]'
 
 function link(url: string, content: Renderable): Raw {
-  if (url.startsWith('#')) return html`<a href="${url}" class="${LINK}">${content}</a>`
-  if (/^\/(?!\/)/.test(url)) return html`<a href="${url}" class="${LINK} ${UNDERLINE}">${content}</a>`
+  if (/^(#|\/(?!\/))/.test(url)) return html`<a href="${url}" class="${LINK}">${content}</a>`
   if (!/^(https?|mailto):/i.test(url)) throw new Error(`Unsupported link "${url}": use https:, mailto:, or a path that starts with "/"`)
-  return html`<a target="_blank" rel="noopener noreferrer" href="${url}" class="${LINK} ${UNDERLINE}">${content}</a>`
+  return html`<a target="_blank" rel="noopener noreferrer" href="${url}" class="${LINK}">${content}</a>`
 }
 
 /** Colors names and signs in inline code. */
@@ -71,7 +69,6 @@ function inline(text: string): Raw {
 function slugify(text: string): string {
   return text
     .toLowerCase()
-    .trim()
     .replace(/\s+/g, '-')
     .replace(/&/g, '-and-')
     .replace(/[^\w-]+/g, '')
@@ -81,7 +78,7 @@ function slugify(text: string): string {
 function heading(level: number, text: string): Raw {
   const id = slugify(text)
   const tag = raw(`h${level}`)
-  return html`<${tag} id="${id}" class="${HEADINGS[level]}"><a href="#${id}" class="anchor hover:text-[#fecb3e] transition-colors duration-300" aria-hidden="true" tabindex="-1"></a>${inline(text)}</${tag}>`
+  return html`<${tag} id="${id}" class="${HEADINGS[level]}"><a href="#${id}" class="anchor hover:text-[#fecb3e]" aria-hidden="true" tabindex="-1"></a>${inline(text)}</${tag}>`
 }
 
 export function renderMarkdown(source: string): Raw {
@@ -129,9 +126,9 @@ export function renderMarkdown(source: string): Raw {
       blocks.push(html`<pre class="bg-gray-900 border border-gray-800 rounded-lg p-4 overflow-x-auto my-6 text-sm"><code class="text-[#fecb3e]">${`${lines.slice(at + 1, end).join('\n')}\n`}</code></pre>`)
       at = end + 1
     } else if (BULLET.test(text)) {
-      blocks.push(html`<ul class="list-disc list-inside my-4 space-y-2 text-gray-300">${list(BULLET)}</ul>`)
+      blocks.push(html`<ul class="list-inside my-4 space-y-2 text-gray-300">${list(BULLET)}</ul>`)
     } else if (NUMBERED.test(text)) {
-      blocks.push(html`<ol start="${Number.parseInt(text, 10)}" class="list-decimal list-inside my-4 space-y-2 text-gray-300">${list(NUMBERED)}</ol>`)
+      blocks.push(html`<ol start="${Number.parseInt(text, 10)}" class="list-inside my-4 space-y-2 text-gray-300">${list(NUMBERED)}</ol>`)
     } else if (QUOTE.test(text)) {
       const quoted: string[] = []
       for (let quote = QUOTE.exec(line()); quote; quote = QUOTE.exec(line())) {

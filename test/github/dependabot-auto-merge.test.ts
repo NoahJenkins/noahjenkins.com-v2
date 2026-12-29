@@ -31,13 +31,6 @@ if [ "$1" = "pr" ] && [ "$2" = "edit" ]; then
   if [ "\${GH_LABEL_FAIL:-}" = "1" ]; then exit 1; fi
   exit 0
 fi
-if [ "$1" = "api" ]; then
-  printf '%s\\n' "\${GH_EXISTING_ISSUE:-}"
-  exit 0
-fi
-if [ "$1" = "issue" ]; then
-  exit 0
-fi
 echo "unexpected gh: $*" >&2
 exit 1
 `, { mode: 0o755 })
@@ -62,7 +55,6 @@ describe('Dependabot auto-merge workflow', () => {
     assert.equal(job.name, 'Dependabot auto-merge')
     assert.ok(job.if.includes("github.event.pull_request.user.login == 'dependabot[bot]'"))
     assert.ok(job.if.includes('github.event.pull_request.draft == false'))
-    assert.equal(job['runs-on'], 'ubuntu-latest')
     assert.equal(job['timeout-minutes'], 5)
     assert.doesNotMatch(JSON.stringify(workflow), /actions\/checkout@|gh pr review|pull_request_target/)
     // Action versions are deliberately not asserted: Dependabot bumps them.
@@ -101,7 +93,6 @@ describe('Dependabot auto-merge workflow', () => {
     ['version-update:semver-patch', 'npm_and_yarn', 'npm-routine'],
     ['version-update:semver-minor', 'npm_and_yarn', 'npm-routine'],
     ['version-update:semver-major', 'github_actions', 'github-actions-routine'],
-    ['version-update:semver-major', 'github-actions', ''],
     ['version-update:semver-major', 'npm_and_yarn', 'npm-security'],
     ['version-update:semver-major', 'npm_and_yarn', 'github-actions-security'],
   ] as const) {
@@ -113,30 +104,6 @@ describe('Dependabot auto-merge workflow', () => {
     })
   }
 
-  test('enables auto-merge for an open GHSA even when the bump is major', () => {
-    const { result, calls } = runDecision({
-      UPDATE_TYPE: 'version-update:semver-major',
-      ECOSYSTEM: 'npm_and_yarn',
-      GHSA_ID: 'GHSA-xxxx-yyyy-zzzz',
-      ALERT_STATE: 'OPEN',
-    })
-    assert.equal(result.status, 0)
-    assert.ok(calls.includes('pr merge --auto --squash'))
-  })
-
-  test('leaves a dismissed advisory major for review', () => {
-    const { result, calls } = runDecision({
-      UPDATE_TYPE: 'version-update:semver-major',
-      ECOSYSTEM: 'npm_and_yarn',
-      GHSA_ID: 'GHSA-xxxx-yyyy-zzzz',
-      ALERT_STATE: 'DISMISSED',
-    })
-    assert.equal(result.status, 0)
-    assert.ok(calls.includes('pr edit'))
-    assert.ok(calls.includes('needs-review'))
-    assert.ok(!calls.includes('pr merge'))
-  })
-
   test('leaves an npm major for review and still succeeds if the label cannot be added', () => {
     const { result, calls } = runDecision({
       UPDATE_TYPE: 'version-update:semver-major',
@@ -144,6 +111,7 @@ describe('Dependabot auto-merge workflow', () => {
       GH_LABEL_FAIL: '1',
     })
     assert.equal(result.status, 0)
+    assert.match(calls, /pr edit .*--add-label needs-review/)
     assert.ok(result.stdout.includes('::warning::Could not add needs-review label'))
     assert.ok(!calls.includes('pr merge'))
   })

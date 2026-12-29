@@ -12,10 +12,10 @@ const IMAGE_BASE = 'https://raw.githubusercontent.com/noahjenkins/noahjenkins/ma
 const LINK_BASE = 'https://github.com/noahjenkins/noahjenkins/blob/main/'
 
 const HEADINGS: Readonly<Record<string, string>> = {
-  h1: 'text-3xl md:text-4xl font-bold mb-6 bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] bg-clip-text text-transparent',
-  h2: 'text-xl md:text-2xl font-semibold mb-4 text-white mt-8 first:mt-0',
-  h3: 'text-lg md:text-xl font-semibold mb-3 text-white mt-6',
-  h4: 'text-base md:text-lg font-semibold mb-3 text-white mt-4',
+  h1: 'bg-gradient-to-r from-[#fecb3e] to-[#ffb43f] bg-clip-text text-transparent',
+  h2: 'text-white',
+  h3: 'text-white',
+  h4: 'text-white',
 }
 /** Inline tags that are kept, with the element that is written for each. */
 const INLINE_TAGS: Readonly<Record<string, string>> = {
@@ -138,7 +138,7 @@ class Writer {
         if (OPAQUE_TAG.test(tag) && !slash && !attributes!.endsWith('/')) closing = new RegExp(`^</${tag}\\b`, 'i')
         else this.#tag(tag, slash === '/', attributes ?? '')
       } else if (code !== undefined) this.#wrap('code', () => this.text(code))
-      else if (source_ !== undefined) this.#image(new Map([['alt', alt ?? ''], ['src', source_]]), 'inline h-5 mr-1 mb-1')
+      else if (source_ !== undefined) this.#image(new Map([['alt', alt ?? ''], ['src', source_]]), 'inline h-5')
       else if (linkUrl !== undefined) this.#wrap('a', () => this.read(linkText!), linkUrl)
       else if (bold !== undefined) this.#wrap('strong', () => this.read(bold))
       else if (italic !== undefined) this.#wrap('em', () => this.read(italic))
@@ -224,7 +224,7 @@ class Writer {
 
   endList(): void {
     if (this.#items.length === 0) return
-    this.blocks.push(html`<ul class="flex flex-wrap gap-2 mb-4 list-none">${this.#items}</ul>`)
+    this.blocks.push(html`<ul class="flex flex-wrap gap-2 mb-4">${this.#items}</ul>`)
     this.#items = []
   }
 

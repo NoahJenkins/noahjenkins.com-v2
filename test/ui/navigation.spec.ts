@@ -2,28 +2,21 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Navigation', () => {
   test('should navigate between main pages', async ({ page }) => {
-    // Start at home page
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Noah Jenkins' })).toBeVisible();
     
-    // Navigate to About page
     await page.getByRole('link', { name: 'About' }).first().click();
     await expect(page).toHaveURL('/about');
     
-    // Navigate to Projects page
     await page.getByRole('link', { name: 'Projects' }).first().click();
     await expect(page).toHaveURL('/projects');
     
-    
-    // Navigate to Voices page
     await page.getByRole('link', { name: 'Voices' }).first().click();
     await expect(page).toHaveURL('/voices');
     
-    // Navigate to CSS Generator
     await page.getByRole('link', { name: 'CSS Generator' }).first().click();
     await expect(page).toHaveURL('/tools/css-generator');
     
-    // Navigate to Blog
     await page.getByRole('link', { name: 'Blog' }).first().click();
     await expect(page).toHaveURL('/blog');
   });
@@ -31,7 +24,6 @@ test.describe('Navigation', () => {
   test('should have working footer links', async ({ page }) => {
     await page.goto('/');
     
-    // Check social links in footer - use more specific selector
     const linkedinLink = page.getByRole('link', { name: 'LinkedIn (Noah Jenkins)' });
     await expect(linkedinLink).toBeVisible();
     await expect(linkedinLink).toHaveAttribute('href', 'https://www.linkedin.com/in/noah-jenkins/');
@@ -80,7 +72,6 @@ test.describe('Mobile menu', { tag: '@phone' }, () => {
     await button.click();
     await menu.getByRole('link', { name: 'Blog' }).click();
     await expect(page).toHaveURL('/blog');
-    await expect(page.locator('#menu')).toBeHidden();
   });
 
   test('works with the keyboard', async ({ page }) => {

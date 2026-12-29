@@ -56,8 +56,6 @@ Verification:
 
 Skipping previews for GitHub Actions-only changes could reduce deployment notifications, but it would change deployment policy and would not repair the runtime problem. No preview suppression policy was adopted. The runtime change is recorded in ADR 0009 and the CI/CD architecture document.
 
-**Related context:** [pnpm Workspace Root Memory Investigation](./2026-06-01-pnpm-workspace-root-memory-investigation.md) records the earlier local Node.js 20 alignment.
-
 **Related ADRs:** [ADR 0009: Adopt Node.js 24](../adr/0009-adopt-nodejs-24.md) records the runtime decision. [ADR 0008: Reduce Dependabot Volume and Harden Post-CI Automation](../adr/0008-reduce-dependabot-volume-and-harden-post-ci-automation.md) remains the current automation policy.
 
 **Related architecture:** [CI/CD Pipeline](../architecture/ci-cd-pipeline.md).

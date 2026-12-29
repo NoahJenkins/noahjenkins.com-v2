@@ -65,7 +65,7 @@ export function audioPlayer(demo: VoiceDemo): Raw {
         </label>
         <label class="flex items-center space-x-2">
           ${icon('volume', 'h-4 w-4 text-gray-400')}
-          <input type="range" data-volume min="0" max="1" step="0.1" value="0.7" aria-label="Volume" class="w-20 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer slider">
+          <input type="range" data-volume min="0" max="1" step="0.1" value="0.7" aria-label="Volume" class="w-20 h-2 rounded-lg slider">
         </label>
       </div>
     </div>

@@ -7,9 +7,6 @@ export class Raw {
   constructor(value: string) {
     this.value = value
   }
-  toString(): string {
-    return this.value
-  }
 }
 
 export type Renderable = Raw | string | number | false | null | undefined | readonly Renderable[]

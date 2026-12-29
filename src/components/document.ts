@@ -7,7 +7,7 @@ import { footer, navbar } from './layout.ts'
 const SITE_TITLE = 'Noah Jenkins - Cloud Engineer & Web Developer'
 const KEYWORDS =
   'Noah Jenkins,Cloud Engineer,Web Developer,Voice Actor,AWS,React,Next.js,DevOps,Full Stack,Voice Over'
-const DEFAULT_IMAGE = '/assets/images/Icon.jpeg'
+const DEFAULT_IMAGE = '/og/default.png'
 
 export interface Assets {
   css: string
@@ -37,20 +37,19 @@ function socialTags(page: Page): (Raw | false)[] {
     meta('twitter:title', title),
     meta('twitter:description', description),
     meta('twitter:image', image),
+    meta('twitter:card', 'summary_large_image'),
     ...(article
       ? [
           meta('og:type', 'article'),
           meta('article:published_time', article.publishedAt),
-          meta('twitter:card', 'summary_large_image'),
         ]
       : [
           meta('og:type', 'website'),
           meta('og:site_name', 'Noah Jenkins Portfolio'),
           meta('og:locale', 'en_US'),
-          meta('og:image:width', '886'),
-          meta('og:image:height', '886'),
+          meta('og:image:width', '1200'),
+          meta('og:image:height', '630'),
           meta('og:image:alt', 'Noah Jenkins'),
-          meta('twitter:card', 'summary'),
           meta('twitter:creator', '@GeekyVoices'),
         ]),
   ]
@@ -98,7 +97,7 @@ export function renderDocument(page: Page, assets: Assets): string {
         ${PREFETCH}
         ${assets.analytics && analytics(page)}
       </head>
-      <body class="antialiased min-h-screen w-full m-0 p-0 bg-black">
+      <body class="antialiased">
         <div class="min-h-screen flex flex-col">
           ${navbar(page.path)}
           <main class="flex-1">

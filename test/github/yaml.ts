@@ -4,7 +4,6 @@
  * misread file.
  */
 interface Line {
-  number: number
   indent: number
   text: string
 }
@@ -40,7 +39,7 @@ export function parseYaml(source: string): any {
       if (/^\s*(#|$)/.test(row)) continue
       if (/^ *\t|^(---|\.\.\.|%)/.test(row)) fail('unsupported syntax')
       const indent = row.search(/\S/)
-      return { number: at, indent, text: withoutComment(row.slice(indent)) }
+      return { indent, text: withoutComment(row.slice(indent)) }
     }
     return undefined
   }

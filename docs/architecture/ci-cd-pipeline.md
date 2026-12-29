@@ -74,7 +74,7 @@ Steps in each browser job:
 2. Read the locked `@playwright/test` version from `pnpm-lock.yaml` and require registry HTTP 200 for `mcr.microsoft.com/playwright:v<version>-noble`
 3. Setup Node.js 24
 4. Setup pnpm
-5. Install dependencies with a frozen lockfile and browser download skipped
+5. Install dependencies with a frozen lockfile
 6. Run `pnpm test:ui` in that image as uid 1001 with a 2 GB `/dev/shm`, mounting the workspace and the Node 24 prefix
 7. Always upload artifacts:
    - `playwright-report/` as `playwright-report-<browser>`
@@ -107,7 +107,6 @@ Steps:
 1. Checkout
 2. Setup Node.js 24
 3. Build app: `node --run build`, with no install
-4. Verify that `.vercel/output/config.json` exists; fail job if missing
 
 ### 4) Vercel Deployment Stage
 
@@ -174,19 +173,22 @@ This check is required by the branch protection on `main`.
 
 ### 6) Dependabot auto-merge and pr-repair
 
-`.github/workflows/dependabot-auto-merge.yml` reads Dependabot metadata (no checkout) and enables native squash auto-merge for patch, minor, GitHub Actions, and security updates. Other updates get the `needs-review` label. GitHub merges once the required checks pass.
+`.github/workflows/dependabot-auto-merge.yml` reads Dependabot metadata (no checkout) and enables native squash auto-merge for patch, minor, GitHub Actions, and security updates. Other updates get the `needs-review` label. GitHub merges once the required checks pass. This needs the repository setting **Allow auto-merge**; without it, the workflow cannot queue a merge.
 
 `.github/workflows/pr-repair.yml` is a thin caller of the shared `NoahJenkins/.github/pr-repair` action. It runs for failed CI on `dependabot/**` branches and finished CI on its `pr-repair/**` replacements, plus one daily sweep, and does nothing unless `PR_REPAIR_ENABLED=true`. See [pr-repair](../pr-repair.md). The earlier controller, OpenCode, and Copilot worker scripts were removed; ADRs 0010 and 0011 are superseded.
 
 ## Repository Security Settings
 
-- **Dependabot security updates** are enabled at the repository level so GitHub can open automated remediation PRs
+- **Dependabot security updates** are enabled at the repository level so GitHub can open automated remediation PRs. An alert closes by itself when `main` has the fix. Do not dismiss an alert to make it look fixed
 - **Code scanning** uses GitHub's CodeQL default setup
 - **Secret scanning** and **push protection** are enabled at the repository level
 - **GitHub Actions SHA pinning required** is enabled at the repository level
 
 ## Deployment Environments
 Ordinary CI in `.github/workflows/ci.yml` has no credential environment. `pr-repair` and `Dependency audit fix` use `dependabot-controller` (App private key) and `dependabot-dispatch` (inference key).
+
+Both environments accept deployments from the branch `main` only, have no tag rules, and do not let administrators bypass them. This keeps their keys away from workflow changes in a pull request. Do not copy the keys into repository or organization secrets, because every workflow could then read them.
+
 Vercel preview and production deployments are handled by the Git integration outside this workflow.
 
 ## Required Secrets / Environment Names
@@ -212,12 +214,6 @@ Vercel preview and production deployments are handled by the Git integration out
   - Inspect the uploaded `playwright-report-<browser>` and `playwright-test-results-<browser>` artifacts
   - Reproduce locally with `pnpm test:ui`
   - The job selects `mcr.microsoft.com/playwright:v<locked version>-noble` from `pnpm-lock.yaml` and fails if that manifest is not published. It does not run `playwright install-deps`.
-
-### Build verification failure (`.vercel/output/config.json` not found)
-- Symptom: `Build Check` fails at output verification.
-- Action:
-  - Review `pnpm build` logs for prior failure
-  - `scripts/build.ts` writes the file last, so a missing file means that the build stopped early
 
 ## Maintenance
 

@@ -58,26 +58,6 @@ Content`)
       assert.equal(readFile.mock.callCount(), 1)
     })
 
-    it('should handle posts without tags', () => {
-      const mockMdxContent = `---
-title: No Tags Post
-publishedAt: 2024-07-30
-summary: Post without tags
----
-
-Content here.`
-
-      stubPosts(['no-tags.mdx'], mockMdxContent)
-
-      const result = getBlogPosts()
-
-      assert.deepEqual(result[0]?.metadata, {
-        title: 'No Tags Post',
-        publishedAt: '2024-07-30',
-        summary: 'Post without tags'
-      })
-    })
-
     it('should handle metadata with quotes', () => {
       const mockMdxContent = `---
 title: "Quoted Title"

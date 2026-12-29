@@ -104,7 +104,6 @@ function addStop(): void {
 }
 
 function removeStop(id: string): void {
-  if (gradient.colors.length <= 2) return
   const colors = gradient.colors.filter((stop) => stop.id !== id)
   if (activeId === id) activeId = colors[0]!.id
   update({ colors })

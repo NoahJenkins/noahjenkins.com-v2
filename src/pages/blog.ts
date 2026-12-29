@@ -5,16 +5,15 @@ import { html, type Raw } from '../lib/html.ts'
 import { heroImage } from '../lib/images.ts'
 import { renderMarkdown } from '../lib/markdown.ts'
 import type { Page } from '../lib/page.ts'
-import { encodePathSegment } from '../lib/security.ts'
 import { BASE_URL } from '../lib/site.ts'
 
 export function postPath(post: BlogPost): string {
-  return `/blog/${encodePathSegment(post.slug)}`
+  return `/blog/${encodeURIComponent(post.slug)}`
 }
 
-/** Drawn by scripts/share-images.ts for posts that have no image of their own. */
+/** Drawn by scripts/images.ts for posts that have no image of their own. */
 export function shareImage(post: BlogPost): string {
-  return post.metadata.image ?? `/og/${encodePathSegment(post.slug)}.png`
+  return post.metadata.image ?? `/og/${encodeURIComponent(post.slug)}.png`
 }
 
 function tags(post: BlogPost, classes: string): Raw | undefined {
@@ -138,7 +137,7 @@ export function blogPostPage(post: BlogPost): Page {
       </section>
       <section class="py-16 px-4">
         <div class="max-w-4xl mx-auto">
-          <article class="prose max-w-none">${renderMarkdown(post.content)}</article>
+          <article class="prose">${renderMarkdown(post.content)}</article>
           <div class="mt-16 pt-8 border-t border-gray-800">
             <a href="/blog" class="inline-flex items-center space-x-2 text-[#fecb3e] hover:text-[#ffb43f] transition-colors duration-300">
               <span>←</span>

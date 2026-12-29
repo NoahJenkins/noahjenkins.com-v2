@@ -58,10 +58,10 @@ export const stopClass = (isActive: boolean): string =>
 export function stopRow({ id, color, position }: ColorStop, isActive: boolean): Raw {
   return html`<div data-stop="${id}" class="${stopClass(isActive)}">
     <div class="relative">
-      <input autocomplete="off" type="color" name="color" value="${color}" aria-label="Pick a color" class="w-8 h-8 rounded border-none cursor-pointer">
+      <input autocomplete="off" type="color" name="color" value="${color}" aria-label="Pick a color" class="w-8 h-8 rounded cursor-pointer">
     </div>
     <div class="flex-1">
-      <input autocomplete="off" type="text" name="text" value="${color}" aria-label="Color value" placeholder="#ffffff" spellcheck="false" class="w-full bg-transparent text-white text-sm border-none outline-none">
+      <input autocomplete="off" type="text" name="text" value="${color}" aria-label="Color value" placeholder="#ffffff" spellcheck="false" class="w-full bg-transparent text-white text-sm outline-none">
     </div>
     <div class="flex items-center gap-2">
       <input autocomplete="off" type="number" name="position" min="0" max="100" value="${position}" aria-label="Position in percent" class="w-16 bg-gray-800 text-white text-sm rounded px-2 py-1 border border-gray-600">
@@ -103,7 +103,7 @@ export function gradientEditor(): Raw {
         </div>
       </div>
     </div>
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+    <div class="grid grid-cols-1 lg:grid-cols-2">
       <div class="p-6 border-r border-gray-800">
         <h3 class="text-lg font-semibold text-white mb-4">Controls</h3>
         <div class="mb-6">
@@ -114,7 +114,7 @@ export function gradientEditor(): Raw {
         </div>
         <div class="mb-6" data-angle>
           <label for="gradient-angle" class="block text-sm font-medium text-gray-300 mb-2">Angle: <span data-angle-value>${angle}</span>°</label>
-          <input autocomplete="off" id="gradient-angle" type="range" min="0" max="360" value="${angle}" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer slider">
+          <input autocomplete="off" id="gradient-angle" type="range" min="0" max="360" value="${angle}" class="w-full h-2 rounded-lg slider">
         </div>
         <div class="mb-6">
           <div class="flex items-center justify-between mb-3">
