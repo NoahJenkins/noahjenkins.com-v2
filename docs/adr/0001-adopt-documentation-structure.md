@@ -63,10 +63,7 @@ Adopt a three-tier structured documentation framework within the repository:
 2. **docs/architecture/**: High-level system design and component documentation
 3. **docs/context/**: Research notes and exploratory documentation
 
-This framework will be enforced through:
-- Custom GitHub Copilot agents that encourage documentation
-- PR templates that prompt for ADRs when appropriate
-- Onboarding materials that explain the structure
+No tool enforces this framework. The Copilot agents and the PR template that first did so were removed.
 
 ## Consequences
 
@@ -75,7 +72,7 @@ This framework will be enforced through:
 - New team members can understand "why" behind technical choices
 - Documentation lives with the code and evolves together
 - Low overhead compared to comprehensive documentation systems
-- GitHub Copilot agents can reference this documentation to provide better context
+- Coding agents can reference this documentation to provide better context
 
 ### Negative
 - Requires team discipline to create ADRs for significant decisions
@@ -84,7 +81,5 @@ This framework will be enforced through:
 - Need to establish what qualifies as "significant enough" for an ADR
 
 ### Mitigation Strategies
-- Create custom GitHub Copilot agents to prompt for documentation
-- Include ADR creation in PR checklist for architectural changes
 - Conduct periodic reviews of documentation during retrospectives
 - Keep ADR format simple and template-based to reduce friction

@@ -18,12 +18,12 @@ This repository uses two GitHub Actions workflows for validation:
 - **Security baseline**
   - Minimal permissions in the main `CI` workflow:
     - `contents: read`
-    - `actions: read`
+    - The browser jobs also have `checks: read` and `pull-requests: read`, to find a passed run of the same files
   - Workflow action references are pinned to full commit SHAs
 
 ## Deferred Dell CI migration
 
-All five application jobs remain directly on `ubuntu-latest` for both PRs and
+All application jobs remain directly on `ubuntu-latest` for both PRs and
 main pushes. No runner-selection job, self-hosted label, or activation variable
 is used. The runner policy tests verify hosted execution and independent required
 checks in the executable workflow.
@@ -44,17 +44,15 @@ artifacts remain additional prerequisites, not substitutes for authorization.
 See [GitHub's secure-use guidance](https://docs.github.com/en/actions/reference/security/secure-use).
 
 The original draft design and branch `ci/portfolio-dell-routing` remain retained
-for a separately reviewed migration. This change registers no runner and alters
-no infrastructure or runner access policy.
+for a separately reviewed migration.
 
 ## Install Limits and Caches
 
-- Security audit, unit test, and TypeScript jobs stop after 10 minutes. Build and Playwright jobs stop after 15 minutes. Dependency Review stops after 5 minutes.
-- Each package, browser, or Linux-library install stops after 5 minutes; Node/pnpm setup after 3 minutes; explicit cache operations after 2 minutes. Setup failures fail the job. Do not retry timed-out setup automatically or raise its limit to obtain a green result.
+- Unit test and TypeScript jobs stop after 10 minutes. Build and Playwright browser jobs stop after 15 minutes. Dependency Review stops after 5 minutes.
+- Each package install stops after 5 minutes; Node/pnpm setup after 3 minutes. Setup failures fail the job. Do not retry timed-out setup automatically or raise its limit to obtain a green result.
 - Nothing is cached. The unit tests and the build import no npm package, so those jobs install nothing. The type check and Playwright jobs download the six packages in the lockfile with a frozen install, which takes less time than restoring a pnpm store.
 - Playwright runs on `ubuntu-latest`. The job reads the `@playwright/test` version locked for the root devDependency in `pnpm-lock.yaml` and runs the tests in `mcr.microsoft.com/playwright:v<that version>-noble` as uid 1001, with a 2 GB `/dev/shm`. The image already contains the system libraries and browser builds for that version, so the job does not apt-install them and does not download browsers. A missing noble tag fails the job. Chromium runs every test. Firefox, WebKit, Mobile Chrome, and Mobile Safari run the tests that are tagged for them (see `test/README.md`).
 - On a push to `main`, the Playwright job skips the tests when the merged commit has the same git tree as the head of its pull request and `Playwright Tests` passed there. It runs them in every other case, including an API error.
-- Existing concurrency cancellation, required check names, platform routing, and test coverage remain unchanged. Failure artifacts remain available.
 
 ## Pipeline Stages
 
@@ -64,23 +62,23 @@ no infrastructure or runner access policy.
 Purpose: unit/integration validation with Node's built-in test runner.
 
 Steps:
-1. Checkout (`actions/checkout@v4`)
-2. Setup Node.js 24 (`actions/setup-node@v4`)
+1. Checkout
+2. Setup Node.js 24
 3. Run tests: `node --run test`, with no install
 
-#### Job: `playwright-tests` (Playwright Tests)
-Purpose: end-to-end UI validation and artifact retention.
+#### Jobs: `playwright-browsers` (Playwright (Chromium), (Firefox) and (WebKit))
+Purpose: end-to-end UI validation and artifact retention. `playwright-tests` (Playwright Tests) only checks that all three passed.
 
-Steps:
+Steps in each browser job:
 1. Checkout without persisting credentials (the workspace is mounted into the test container)
 2. Read the locked `@playwright/test` version from `pnpm-lock.yaml` and require registry HTTP 200 for `mcr.microsoft.com/playwright:v<version>-noble`
 3. Setup Node.js 24
 4. Setup pnpm
 5. Install dependencies with a frozen lockfile and browser download skipped
 6. Run `pnpm test:ui` in that image as uid 1001 with a 2 GB `/dev/shm`, mounting the workspace and the Node 24 prefix
-7. Always upload artifacts (`actions/upload-artifact@v4`):
-   - `playwright-report/` as `playwright-report`
-   - `test-results/` as `playwright-test-results`
+7. Always upload artifacts:
+   - `playwright-report/` as `playwright-report-<browser>`
+   - `test-results/` as `playwright-test-results-<browser>`
    - retention: 30 days
 
 ### 2) Quality/Security Stage
@@ -119,7 +117,7 @@ The GitHub Actions workflow validates the application. Vercel's Git integration 
 
 `vercel.json` turns the framework preset off, skips the dependency install and runs `scripts/build.ts`. That script writes the [Build Output API](https://vercel.com/docs/build-output-api/v3) format: static files, routes and one function (`/about`). These settings override the dashboard.
 
-Use Node.js `24.x` across `package.json` (`engines.node`), `.nvmrc`, `.node-version`, all five CI jobs, and the Vercel project setting. Vercel uses the `package.json` engine setting ahead of the project setting. Changing the dashboard setting alone does not override an unsupported version in the manifest. [Vercel Node.js version documentation](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
+Use Node.js `24.x` across `package.json` (`engines.node`), `.nvmrc`, every CI job that sets up Node.js, and the Vercel project setting. Vercel uses the `package.json` engine setting ahead of the project setting. Changing the dashboard setting alone does not override an unsupported version in the manifest. [Vercel Node.js version documentation](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
 
 Vercel stopped accepting new Node.js 20 builds and functions on October 1, 2026. Existing deployments can continue to serve traffic while new previews fail. [Vercel deprecation notice](https://vercel.com/changelog/node-js-20-is-being-deprecated)
 
@@ -138,7 +136,7 @@ This repository includes a dedicated workflow (`.github/workflows/dependency-rev
   - Fails when a pull request introduces new `high` or `critical` vulnerabilities
   - License checks are disabled because the repository does not maintain a license policy
 
-This check is currently informational only and is not yet part of the protected-branch required status check list.
+This check is required by the branch protection on `main`.
 
 ### 4b) Dependency Audit Fix Workflow
 
@@ -182,8 +180,8 @@ This check is currently informational only and is not yet part of the protected-
 
 ## Repository Security Settings
 
-- **Dependabot version updates** are configured in `.github/dependabot.yml` as weekly ecosystem-wide patch/minor groups
 - **Dependabot security updates** are enabled at the repository level so GitHub can open automated remediation PRs
+- **Code scanning** uses GitHub's CodeQL default setup
 - **Secret scanning** and **push protection** are enabled at the repository level
 - **GitHub Actions SHA pinning required** is enabled at the repository level
 
@@ -197,22 +195,21 @@ Vercel preview and production deployments are handled by the Git integration out
 - **None explicitly required by `ci.yml`**
 - `dependabot-controller` environment only: `DEPENDABOT_CONTROLLER_PRIVATE_KEY` (also used by Dependency audit fix)
 - `dependabot-dispatch` environment only: `AI_GATEWAY_API_KEY` (pr-repair inference)
+- Optional: `DEPENDABOT_AUTOMERGE_TOKEN` (pr-repair approver account; see [pr-repair](../pr-repair.md))
 
 ### Environment variables (names only)
-- `GITHUB_ENV` (GitHub Actions runtime environment file used to persist `PLAYWRIGHT_VERSION`)
 - `DEPENDABOT_CONTROLLER_APP_ID`, `PR_REPAIR_ENABLED` (must be exactly `true` to enable pr-repair)
 
 ## Troubleshooting
 
 ### Dependency installation failures
 - Symptom: `pnpm install --frozen-lockfile` fails.
-- Current behavior: workflow automatically falls back to `pnpm install --no-frozen-lockfile`.
 - Action: regenerate and commit lockfile locally if drift is unintended.
 
 ### Playwright failures in CI
 - Symptom: UI tests fail only in GitHub Actions.
 - Action:
-  - Inspect uploaded `playwright-report` and `playwright-test-results` artifacts
+  - Inspect the uploaded `playwright-report-<browser>` and `playwright-test-results-<browser>` artifacts
   - Reproduce locally with `pnpm test:ui`
   - The job selects `mcr.microsoft.com/playwright:v<locked version>-noble` from `pnpm-lock.yaml` and fails if that manifest is not published. It does not run `playwright install-deps`.
 
@@ -224,16 +221,9 @@ Vercel preview and production deployments are handled by the Git integration out
 
 ## Maintenance
 
-- Keep action versions current (`checkout`, `setup-node`, `cache`, `upload-artifact`, `pnpm/action-setup`).
+- Keep action versions current (`checkout`, `setup-node`, `upload-artifact`, `pnpm/action-setup`).
 - Update pinned workflow SHAs when upstream action releases are adopted.
-- Reassess `pnpm install --no-frozen-lockfile` fallback policy if stricter reproducibility is required.
 - Periodically review:
   - Node version pin (`24`)
   - artifact retention duration (currently 30 days)
   - workflow permissions for least privilege
-- Observe `Dependency Review` results before deciding whether to promote it to a required branch protection check.
-- If CD is needed, add explicit deploy job(s) with:
-  - environment protection rules
-  - scoped secrets
-  - branch/tag deployment strategy
-- Consider extending security coverage beyond dependency audit with additional SAST coverage where GitHub default setup is insufficient.

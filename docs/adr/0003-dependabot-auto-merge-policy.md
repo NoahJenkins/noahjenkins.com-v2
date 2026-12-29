@@ -1,6 +1,6 @@
 # ADR 0003: Dependabot Auto-Merge Policy
 
-**Status:** accepted  
+**Status:** superseded by [ADR 0008](./0008-reduce-dependabot-volume-and-harden-post-ci-automation.md)  
 **Date:** 2026-03-02
 
 ## Context

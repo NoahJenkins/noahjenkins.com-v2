@@ -1,28 +1,15 @@
-# Added by OnboardCopilot: Node.js
+# Node.js
 node_modules/
-.npm/
-dist/
-build/
-out/
-.pnp
-.pnp.js
 .vercel
 
-# Added by OnboardCopilot: Testing artifacts
-coverage/
+# Testing artifacts
 playwright-report/
 test-results/
-test/tsconfig.json
 
-# Added by OnboardCopilot: Logs
+# Logs
 *.log
-logs/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
 
-# Added by OnboardCopilot: IDE / editor files
+# IDE / editor files
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
@@ -32,7 +19,7 @@ yarn-error.log*
 *.swo
 *~
 
-# Added by OnboardCopilot: Environment and secrets
+# Environment and secrets
 .env
 .env.local
 .env.*.local
@@ -40,26 +27,14 @@ yarn-error.log*
 *.key
 secrets.yml
 
-# Added by OnboardCopilot: OS files
+# OS files
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Added by OnboardCopilot: TypeScript
-*.tsbuildinfo
-
-# Existing project-specific entries
-.roomodes
-.claude
-.roo/mcp.json
+# Local agent settings
+.claude/settings.local.json
+.claude/worktrees/
 .mcp.json
 mcp.json
-
-#Non Copilot Coding Agents
-GEMINI.md
-AGENTS.md
-CLAUDE.md
-/.gemini
-/.agents
-/.claude
 /.codex

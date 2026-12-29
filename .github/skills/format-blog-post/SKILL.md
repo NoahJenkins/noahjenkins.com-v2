@@ -37,7 +37,6 @@ Posts live in `content/blog/` as `.mdx` files.
 - Limit to 60 characters.
 - Examples:
   - "2025 Year in Review: Mountains and Valleys" (Published: 2025-12-31) → `2025-12-31-2025-year-in-review-mountains-and-valleys`
-  - "Mid-Year Learning Update 2025" (Published: 2025-06-01) → `2025-06-01-mid-year-update-2025`
 
 **Markdown body conventions observed in existing posts:**
 
@@ -108,29 +107,9 @@ publishedAt: 2025-01-01
    - Report the created file path and the resolved frontmatter values.
    - Remind the user: "Commit and push this file and the new images to publish the post."
 
-## Output Format
-
-A single `.mdx` file written to `content/blog/<slug>.mdx` with the structure:
-
-```
----
-title: "<Title>"
-publishedAt: YYYY-MM-DD
-summary: "<Optional one-sentence summary>"
-tags: <optional, comma-separated>
----
-
-<Formatted Markdown body>
-```
-
-All frontmatter values are on their own lines. No trailing spaces. A single blank line separates the closing `---` from the body.
-
 ## Constraints
 
-- Never invent content. Only the frontmatter `summary` and `tags` may be lightly derived; everything else must come from the source text.
-- Never overwrite an existing file without explicit user confirmation.
 - If the source text contains no recognizable title, do not guess — ask the user before proceeding.
 - Do not add HTML or components. If the source text has them, ask the user how to replace them.
 - Do not add a license, copyright, or attribution block unless requested.
 - If the post date is ambiguous (e.g. "last Tuesday"), default to today's date and note the assumption in your confirmation message.
-- Keep the slug under 60 characters and free of special characters other than hyphens.

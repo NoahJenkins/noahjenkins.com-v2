@@ -45,4 +45,4 @@ Provider **Use balance** off, explicit provider/Actions budgets, valid model acc
 - Are App installation, state issue, and App-bound required gate ready?
 - Do final independent review, hosted checks, and an authorized live flow validate publication and review evidence?
 
-**Related documents:** [ADR 0011](../adr/0011-use-opencode-go-for-dependabot-workers.md), [accepted design](../plans/2026-10-13-opencode-go-dependabot-design.md), [implementation plan](../plans/2026-10-13-opencode-go-dependabot-implementation.md), [setup guide](../dependabot-controller-setup.md), [CI/CD architecture](../architecture/ci-cd-pipeline.md), and [prior automation investigation](./2026-10-13-dependabot-automation-gap-investigation.md).
+**Related documents:** [ADR 0011](../adr/0011-use-opencode-go-for-dependabot-workers.md), [CI/CD architecture](../architecture/ci-cd-pipeline.md), and [prior automation investigation](./2026-10-13-dependabot-automation-gap-investigation.md).
