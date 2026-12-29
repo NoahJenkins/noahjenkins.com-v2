@@ -47,21 +47,23 @@ export function generateCSS({ type, angle, colors }: GradientConfig): string {
   return `linear-gradient(${angle}deg, ${list})`
 }
 
-export function generateCode(format: CodeFormat, gradient: string): string {
+export function generateCode(format: CodeFormat, config: GradientConfig): string {
+  const gradient = generateCSS(config)
+  const fallback = sortStops(config.colors)[0]!.color
   switch (format) {
     case 'css':
       return `.gradient-element {
-  background: ${gradient};
   /* Fallback for older browsers */
-  background: #fecb3e;
+  background: ${fallback};
+  background: ${gradient};
 }`
     case 'scss':
       return `$gradient: ${gradient};
 
 .gradient-element {
-  background: $gradient;
   // Fallback for older browsers
-  background: #fecb3e;
+  background: ${fallback};
+  background: $gradient;
 }`
     case 'tailwind':
       return `// tailwind.config.js
@@ -76,9 +78,7 @@ module.exports = {
 }
 
 // Usage in HTML
-<div class="bg-custom-gradient">
-  <!-- Your content -->
-</div>`
+// <div class="bg-custom-gradient">Your content</div>`
     default:
       return ''
   }

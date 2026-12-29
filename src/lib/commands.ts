@@ -25,7 +25,7 @@ export class CommandProcessor {
   }
 
   processCommand(input: string): CommandOutput {
-    const [command = '', file] = input.trim().toLowerCase().split(' ')
+    const [command = '', file] = input.trim().toLowerCase().split(/\s+/)
     
     if (command === '') {
       return {
@@ -35,10 +35,10 @@ export class CommandProcessor {
       }
     }
 
-    if (command === 'cat' && file !== undefined) {
+    if (command === 'cat') {
       return {
         command: input,
-        output: this.catFile(file),
+        output: file === undefined ? ['cat: missing file name', 'Example: cat about.txt'] : this.catFile(file),
         timestamp: new Date()
       }
     }
@@ -70,11 +70,11 @@ export class CommandProcessor {
       '  projects       - Notable projects',
       '  certifications - Certifications & exams',
       '  contact        - Contact information',
-      '  whoami      - Current user info',
-      '  ls          - List available sections',
-      '  cat [file]  - Display file contents',
-      '  clear       - Clear terminal',
-      '  secrets     - Hmmm, what could this be?',
+      '  whoami         - Current user info',
+      '  ls             - List available sections',
+      '  cat [file]     - Display file contents',
+      '  clear          - Clear terminal',
+      '  secrets        - Hmmm, what could this be?',
       '',
       'Navigate with UP/DOWN arrow keys for command history.',
     ]
@@ -206,7 +206,7 @@ export class CommandProcessor {
       '   Code: github.com/NoahJenkins/Home-Lab-Projects',
       '',
       '🐕 Mutts N Such (Completed)',
-      '   Professional website for local pet business',
+      '   Professional website for local animal rescue',
       '   Tech: Wix, Custom CSS, Web Design',
       '   Live: muttsnsuch.com',
       '',
@@ -265,7 +265,6 @@ export class CommandProcessor {
 
   private whoami(): string[] {
     return [
-      'noah@jenkins-terminal:~$ whoami',
       'Noah Jenkins',
       '',
       'Current session: Interactive Resume Terminal',
@@ -338,7 +337,7 @@ export class CommandProcessor {
       '       \':     //   ./ |oUU| \\.\'  :\\',
       '         \':  _:\'..\' \\_|___|_/ :   :|',
       '           \':.  .\'  |_[___]_|  :.\':\\',
-      '            [::\ |  :  | |  :   ; : \\',
+      '            [::\\ |  :  | |  :   ; : \\',
       '             \'-\'   \\/\'.| |.\' \\  .;.\' |',
       '             |\\_    \\  \'-\'   :       |',
       '             |  \\    \\ .:    :   |   |',
@@ -419,7 +418,7 @@ export class CommandProcessor {
       '                                ,\'        `.                       |',
       '                            _  /            :                      ,-.',
       '                           |.`:              :                    /  -',
-      '            ,\'\'\'\'\'-.\_      | )               :                 _.\'  --',
+      '            ,\'\'\'\'\'-._      | )               :                 _.\'  --',
       '           /         \'.  _.`.   (88o    _    |_           _.-\'\'      -',
       '           |           `/    |   """   9@8o  / )-..__._.-\'      ,/\'`-/',
       '           ]     \\    ,:     `.         ""  :_/              ,-\'  |',
@@ -462,8 +461,6 @@ export class CommandProcessor {
       '  precious  - Gollum from Lord of the Rings',
       '',
       'Try typing any of these commands to see the ASCII art!',
-      '',
-      '💡 These are the "names and locations" hinted at in the help command.',
     ]
   }
 }

@@ -146,7 +146,7 @@ export function gradientEditor(): Raw {
           <div class="flex space-x-2">
             ${FORMATS.map(([format, label]) => html`<button type="button" data-format="${format}" aria-pressed="${String(format === 'css')}" class="${tabClass(format === 'css')}">${label}</button>`)}
           </div>
-          ${codeBlock(generateCode('css', gradient))}
+          ${codeBlock(generateCode('css', DEFAULT_GRADIENT))}
           <div class="bg-black/30 rounded-lg p-4 border border-gray-800">
             <div class="flex items-center justify-between mb-2">
               <span class="text-sm text-gray-400">Quick CSS Property:</span>

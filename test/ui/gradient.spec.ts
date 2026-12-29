@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
-import { generateCode } from '../../src/lib/gradient.ts';
+import { generateCode, PRESETS } from '../../src/lib/gradient.ts';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/tools/css-generator');
@@ -58,10 +58,9 @@ test('presets, preview modes and code formats', async ({ page }) => {
     await expect(page.locator('[data-mode-name]')).toHaveText(name);
   }
   // Exact text: the build must not touch comments or blank lines inside the generated code.
-  const gradient = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
   for (const [name, format] of [['SCSS', 'scss'], ['Tailwind', 'tailwind'], ['CSS', 'css']] as const) {
     await page.getByRole('button', { name, exact: true }).click();
-    expect(await code(page).textContent()).toBe(generateCode(format, gradient));
+    expect(await code(page).textContent()).toBe(generateCode(format, PRESETS[1]!));
   }
 });
 

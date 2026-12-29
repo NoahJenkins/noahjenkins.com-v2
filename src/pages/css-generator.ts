@@ -22,8 +22,8 @@ const FEATURES: readonly { name: IconName; title: string; description: string }[
   },
   {
     name: 'download',
-    title: 'Save & Load',
-    description: 'Save your favorite gradients and load them later for reuse.',
+    title: 'Copy & Download',
+    description: 'Copy the code with one click, or download it as a file.',
   },
 ]
 
