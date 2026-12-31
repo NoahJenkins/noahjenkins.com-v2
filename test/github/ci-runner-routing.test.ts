@@ -43,15 +43,6 @@ describe('public repository CI runner policy', () => {
     }
   })
 
-  // The repair workflow reads the log of each failed check in this list. The log of
-  // "Playwright Tests" names no failed test, so the list has the browser jobs instead.
-  test('the repair policy waits for every check, and for each browser job', () => {
-    const policy = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../../.github/pr-repair.json'), 'utf8'))
-    const browsers = workflow.jobs['playwright-browsers'].strategy.matrix.include.map((entry: any) => `Playwright (${entry.browser})`)
-    const others = requiredChecks.filter((name) => name !== 'Playwright Tests')
-    assert.deepEqual([...policy.ci.requiredChecks].sort(), [...others, ...browsers].sort())
-  })
-
   test('the browser jobs together run every Playwright project once', () => {
     const config = fs.readFileSync(path.join(import.meta.dirname, '../../playwright.config.ts'), 'utf8')
     const projects = [...config.matchAll(/^ {6}name: '(.+)'/gm)].map((match) => match[1])

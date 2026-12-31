@@ -1,6 +1,6 @@
 # ADR 0011: Use OpenCode Go for Dependabot Workers
 
-**Status:** superseded by [pr-repair](../pr-repair.md); the controller and worker scripts were removed
+**Status:** no longer in effect; the controller and worker scripts were removed, and there is no automated repair
 
 **Date:** 2026-10-13
 
