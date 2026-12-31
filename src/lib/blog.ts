@@ -18,6 +18,13 @@ export interface BlogPost {
   }
 }
 
+/** Date.parse alone also reads "2", and moves 2026-02-30 to March 2. */
+function isCalendarDate(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false
+  const date = new Date(`${text}T00:00:00Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text)
+}
+
 export function parsePost(slug: string, source: string): BlogPost {
   const frontMatter = /^---\s*([\s\S]*?)\s*---/.exec(source)
   if (!frontMatter) throw new Error(`${slug}: front matter is missing`)
@@ -32,7 +39,9 @@ export function parsePost(slug: string, source: string): BlogPost {
   const title = fields.get('title')
   const publishedAt = fields.get('publishedAt')
   if (!title) throw new Error(`${slug}: title is missing`)
-  if (!publishedAt || Number.isNaN(Date.parse(publishedAt))) throw new Error(`${slug}: publishedAt must be YYYY-MM-DD`)
+  if (!publishedAt || !isCalendarDate(publishedAt)) {
+    throw new Error(`${slug}: publishedAt must be a real date written as YYYY-MM-DD, not "${publishedAt ?? ''}"`)
+  }
 
   const summary = fields.get('summary')
   const image = fields.get('image')
