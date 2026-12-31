@@ -120,7 +120,7 @@ Use Node.js `24.x` across `package.json` (`engines.node`), `.nvmrc`, every CI jo
 
 Vercel stopped accepting new Node.js 20 builds and functions on October 1, 2026. Existing deployments can continue to serve traffic while new previews fail. [Vercel deprecation notice](https://vercel.com/changelog/node-js-20-is-being-deprecated)
 
-The runtime decision is recorded in [ADR 0009](../adr/0009-adopt-nodejs-24.md). Dependabot grouping remains as defined in ADR 0008. Dependabot repair is described in [pr-repair](../pr-repair.md); ADRs 0010 and 0011 are superseded.
+The runtime decision is recorded in [ADR 0009](../adr/0009-adopt-nodejs-24.md). Dependabot grouping remains as defined in ADR 0008. ADRs 0010 and 0011 are no longer in effect: failed Dependabot updates get no automated repair.
 
 ### 4a) Dependency Review Workflow
 
@@ -171,11 +171,9 @@ This check is required by the branch protection on `main`.
   - Do not assign a routine reviewer or assignee.
   - Use ecosystem and automation labels to identify the pull request type.
 
-### 6) Dependabot auto-merge and pr-repair
+### 6) Dependabot auto-merge
 
 `.github/workflows/dependabot-auto-merge.yml` reads Dependabot metadata (no checkout) and enables native squash auto-merge for patch, minor, GitHub Actions, and security updates. Other updates get the `needs-review` label. GitHub merges once the required checks pass. This needs the repository setting **Allow auto-merge**; without it, the workflow cannot queue a merge.
-
-`.github/workflows/pr-repair.yml` is a thin caller of the shared `NoahJenkins/.github/pr-repair` action. It runs for failed CI on `dependabot/**` branches and finished CI on its `pr-repair/**` replacements, plus one daily sweep, and does nothing unless `PR_REPAIR_ENABLED=true`. See [pr-repair](../pr-repair.md). The earlier controller, OpenCode, and Copilot worker scripts were removed; ADRs 0010 and 0011 are superseded.
 
 ## Repository Security Settings
 
@@ -185,9 +183,9 @@ This check is required by the branch protection on `main`.
 - **GitHub Actions SHA pinning required** is enabled at the repository level
 
 ## Deployment Environments
-Ordinary CI in `.github/workflows/ci.yml` has no credential environment. `pr-repair` and `Dependency audit fix` use `dependabot-controller` (App private key) and `dependabot-dispatch` (inference key).
+Ordinary CI in `.github/workflows/ci.yml` has no credential environment. `Dependency audit fix` uses `dependabot-controller` (App private key).
 
-Both environments accept deployments from the branch `main` only, have no tag rules, and do not let administrators bypass them. This keeps their keys away from workflow changes in a pull request. Do not copy the keys into repository or organization secrets, because every workflow could then read them.
+This environment accepts deployments from the branch `main` only, has no tag rules, and does not let administrators bypass it. This keeps its key away from workflow changes in a pull request. Do not copy the key into repository or organization secrets, because every workflow could then read it.
 
 Vercel preview and production deployments are handled by the Git integration outside this workflow.
 
@@ -195,12 +193,10 @@ Vercel preview and production deployments are handled by the Git integration out
 
 ### Secrets (names only)
 - **None explicitly required by `ci.yml`**
-- `dependabot-controller` environment only: `DEPENDABOT_CONTROLLER_PRIVATE_KEY` (also used by Dependency audit fix)
-- `dependabot-dispatch` environment only: `AI_GATEWAY_API_KEY` (pr-repair inference)
-- Optional: `DEPENDABOT_AUTOMERGE_TOKEN` (pr-repair approver account; see [pr-repair](../pr-repair.md))
+- `dependabot-controller` environment only: `DEPENDABOT_CONTROLLER_PRIVATE_KEY` (Dependency audit fix)
 
 ### Environment variables (names only)
-- `DEPENDABOT_CONTROLLER_APP_ID`, `PR_REPAIR_ENABLED` (must be exactly `true` to enable pr-repair)
+- `DEPENDABOT_CONTROLLER_APP_ID` (Dependency audit fix)
 
 ## Troubleshooting
 

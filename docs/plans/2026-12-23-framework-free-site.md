@@ -111,7 +111,7 @@ Each post without an image gets a committed PNG. `scripts/images.ts` draws them 
 
 The five required check names stay. "Build Check" looks for `.vercel/output`. Unit tests cover the libraries and the built site (links, classes, titles, headers, routes). Playwright keeps its scenarios and gains keyboard, audio, generator and no-JavaScript cases, and runs against the built output.
 
-`pr-repair.json`, the pre-commit configuration, the blog post skill and the docs name the new paths. Dependabot ignores TypeScript major updates: version 7 would add 21 packages for a tool that checks types in CI. Remove that rule when version 7 ships as one package.
+The pre-commit configuration, the blog post skill and the docs name the new paths. Dependabot ignores TypeScript major updates: version 7 would add 21 packages for a tool that checks types in CI. Remove that rule when version 7 ships as one package.
 
 ## What changes for visitors
 
