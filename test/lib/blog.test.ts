@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { afterEach, describe, it, mock } from 'node:test'
 import fs from 'node:fs'
 import { formatDate, getBlogPosts, parsePost, readingMinutes } from '../../src/lib/blog.ts'
+import { formatFeed, formatSitemap } from '../../src/lib/feeds.ts'
 
 /** Makes the posts directory hold `files`, each with the same content. */
 function stubPosts(files: string[], content = '') {
@@ -96,6 +97,47 @@ Content.`
       assert.throws(() => parsePost('post', '---\ntitle: Post\npublishedAt: soon\n---\nText'), /publishedAt/)
       assert.throws(() => parsePost('post', '---\ntitle: Post\npublishedAt: 2024-07-30\ntags:\n  - career\n---\nText'), /"key: value"/)
     })
+
+    const withDate = (date: string) => `---\ntitle: Post\npublishedAt: ${date}\n---\nText`
+
+    for (const date of ['2026-02-28', '2024-02-29']) {
+      it(`keeps the date ${date}`, () => {
+        assert.equal(parsePost('post', withDate(date)).metadata.publishedAt, date)
+      })
+    }
+
+    for (const date of ['2026-02-30', '2025-02-29', '2026-13-01', 'Dec 3 2026', '2']) {
+      it(`stops the build and names the post for the date ${date}`, () => {
+        assert.throws(() => parsePost('my-post', withDate(date)), {
+          message: `my-post: publishedAt must be a real date written as YYYY-MM-DD, not "${date}"`,
+        })
+      })
+    }
+  })
+
+  it('keeps the dates and order of the published posts in text, in the feed and in the sitemap', () => {
+    const published = [
+      ['2026-02-21-building-my-agentic-coding-workflow', 'February 21, 2026', 'Sat, 21 Feb 2026', '2026-02-21'],
+      ['2025-12-31-2025-year-in-review-mountains-and-valleys', 'December 31, 2025', 'Wed, 31 Dec 2025', '2025-12-31'],
+      ['2025-08-06-mid-year-update-2025', 'August 6, 2025', 'Wed, 06 Aug 2025', '2025-08-06'],
+      ['2025-01-01-2024-in-review-looking-back', 'January 1, 2025', 'Wed, 01 Jan 2025', '2025-01-01'],
+      ['2020-03-02-slow-and-steady', 'March 2, 2020', 'Mon, 02 Mar 2020', '2020-03-02'],
+      ['2019-02-18-what-to-look-for-in-a-project-before-you-audition', 'February 18, 2019', 'Mon, 18 Feb 2019', '2019-02-18'],
+    ]
+    // Later posts may join the list without a change here.
+    const posts = getBlogPosts().filter(({ slug }) => published.some(([known]) => known === slug))
+    const feed = [...formatFeed(posts).matchAll(/<pubDate>(.*?) 00:00:00 GMT<\/pubDate>/g)].map(([, date]) => date)
+    const sitemap = formatSitemap(posts)
+
+    assert.deepEqual(
+      posts.map(({ slug, metadata }, index) => [
+        slug,
+        formatDate(metadata.publishedAt),
+        feed[index],
+        new RegExp(`/blog/${slug}</loc>\\s*<lastmod>([^<]*)`).exec(sitemap)?.[1],
+      ]),
+      published,
+    )
   })
 
   it('rounds the reading time up at 200 words per minute', () => {
